@@ -1,0 +1,26 @@
+{
+  "name": "grammar-in-context-2",
+  "productName": "Grammar in Context 2",
+  "version": "1.0.0",
+  "description": "Grammar in Context 2 (Apple Silicon / Universal 재포장)",
+  "main": "electron.main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --mac --universal"
+  },
+  "dependencies": {
+    "@electron/remote": "latest",
+    "electron-pdf-window": "^1.0.12"
+  },
+  "devDependencies": {
+    "electron": "latest",
+    "electron-builder": "latest"
+  },
+  "configApp": {
+    "width": 1110,
+    "height": 770,
+    "resizable": true,
+    "appName": "Grammar in Context 2",
+    "appVersion": "1.0.0"
+  }
+}

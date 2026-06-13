@@ -1,0 +1,36 @@
+appId: com.electron.grammar-in-context-2
+productName: Grammar in Context 2
+# 출력물: dist/ 폴더에 .app 과 .dmg 생성
+
+directories:
+  output: dist
+  buildResources: build-resources
+
+# 앱 패키지(asar)에 포함할 파일/폴더
+files:
+  - electron.main.js
+  - preload.js
+  - package.json
+  - "build/**/*"
+  - "data/**/*"
+  - "config/**/*"
+  - "node_modules/**/*"
+
+# data/ 안의 대용량 미디어(영상 등)는 asar 밖으로 풀어두면
+# 파일 접근/재생이 더 안정적이다.
+asarUnpack:
+  - "data/**/*"
+
+mac:
+  category: public.app-category.education
+  target:
+    - target: dmg
+      arch:
+        - universal
+    - target: dir
+      arch:
+        - universal
+  # 자체 사용(서명 없이)일 때를 위한 기본값. 배포 서명 시 README 참고.
+  hardenedRuntime: false
+  gatekeeperAssess: false
+  identity: null
