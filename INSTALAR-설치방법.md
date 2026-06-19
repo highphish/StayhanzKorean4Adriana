@@ -43,6 +43,34 @@ Envía el archivo `coreano-diario.html` al teléfono (por correo, WhatsApp, etc.
 ## Notas / 참고
 - El **contenido del día** (tarjetas, frase del día, quiz) cambia solo cada día.
 - El **progreso y la racha 🔥** se guardan en ese teléfono y ese navegador. Si borras los datos del navegador, se reinicia.
-- El **audio 🔊** usa la voz coreana del teléfono. Si no se oye, instala/activa una voz coreana: Ajustes → Accesibilidad → Voz (iPhone) / Ajustes → Idiomas → Texto a voz (Android).
+- El **audio "Voz"** usa la voz coreana del teléfono. Si no se oye, instala/activa una voz coreana: Ajustes → Accesibilidad → Voz (iPhone) / Ajustes → Idiomas → Texto a voz (Android).
 
 > 음성이 안 나오면 폰에 한국어 TTS 음성을 설치/활성화하세요 (iPhone: 설정 → 손쉬운 사용 → 음성 / Android: 설정 → 언어 → TTS 출력).
+
+---
+
+## "Voz" Voz humana / 사람 같은 음성
+
+Toca el botón **"Voz"** (arriba a la derecha) para abrir **Voz**. Ahí puedes elegir la voz coreana, la velocidad y el tono. Hay dos formas de lograr que suene como una persona real:
+
+### 1) Voz premium del teléfono (gratis, sin descargas extra, offline)
+La forma más fácil. Instala la voz **neural / 고품질** del teléfono y elígela en el panel "Voz" (las premium salen con ⭐).
+
+- **iPhone:** Ajustes → Accesibilidad → Contenido hablado → Voces → Coreano → descarga **"Yuna (Mejorada)"**. Suena muy natural. / 아이폰 Yuna(고품질) 음성은 거의 사람 수준이에요.
+- **Android:** Ajustes → Texto a voz → motor de Google → instala el paquete de voz coreano (neural).
+
+### 2) ✨ Voz HD — se descarga DENTRO de la app y funciona sin internet
+Como tu app de inglés/español: el estudiante abre "Voz", activa **"Usar Voz HD"** y toca **Descargar** en una voz (mujer o hombre). Se baja **una vez con wifi**, queda guardada en el teléfono y funciona **sin internet para siempre**. Trae varias voces neuronales (mujer: SunHi, JiMin… / hombre: InJoon, BongJin…).
+
+Para que existan esas voces, se generan **una vez** en tu computadora (con internet) y se suben junto a la app:
+
+```
+pip install edge-tts
+python generar_audio.py
+```
+
+Esto crea la carpeta **`hd/`** (con `manifest.json` y un `<voz>.json` por voz, voces neuronales de Microsoft, gratis). Súbela **al mismo sitio que `coreano-diario.html`** (tu hosting de la Opción A). Listo: en la app aparecerán las voces con su tamaño y un botón **Descargar**.
+
+Para añadir o quitar voces, abre `generar_audio.py` y pon `True`/`False` en la lista `VOCES` (4 mujeres y 4 hombres).
+
+> Voz HD: 컴퓨터에서 `python generar_audio.py` 실행 → `hd/` 폴더 생성 → `coreano-diario.html`과 같은 위치에 업로드. 앱에서 "Voz" → **"Usar Voz HD"** 켜고 → 원하는 **남/녀 음성 다운로드**(와이파이 1회) → 이후 **인터넷 없이** 그 음성으로 영구 재생. `generar_audio.py`의 `VOCES`에서 True/False로 음성 선택(여성 4·남성 4).

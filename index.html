@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -19,6 +19,16 @@
     --text:#eef0ff; --muted:#a4a8d4; --line:#2e3360; --gold:#ffcf5c;
     --l1:#3ddc97; --l2:#5aa9ff; --l3:#c08bff;
   }
+  body.light{
+    --bg:#f4f6fb; --bg2:#eaedf6; --card:#ffffff; --card2:#eef1fa;
+    --accent:#5a62e0; --accent2:#0f9e90; --good:#159b63; --bad:#dd4b46;
+    --text:#1a1f3a; --muted:#5b6184; --line:#d8ddec; --gold:#b07d10;
+    --l1:#159b63; --l2:#2f7fd6; --l3:#8b5cd6;
+  }
+  body.light{ background:radial-gradient(1200px 600px at 80% -10%,#e3e8f7 0%,var(--bg) 55%); }
+  body.light .fc-front{background:linear-gradient(160deg,#ffffff,#f1f3fb)}
+  body.light .fc-back{background:linear-gradient(160deg,#eef2ff,#e7ecfb)}
+  body.light .daily{background:linear-gradient(160deg,#eef1fc,#e6ebf9)}
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
   body{
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;
@@ -128,77 +138,341 @@
   .diff .grow{flex:1}
   .diff button{border:1px solid var(--line);background:var(--card2);border-radius:10px;padding:7px 9px;cursor:pointer;font-size:.95rem}
   .diff .ok{color:var(--good)} .diff .snd{color:var(--accent2)}
+  /* settings overlay */
+  .overlay{position:fixed;inset:0;background:rgba(8,10,24,.72);backdrop-filter:blur(3px);display:flex;align-items:flex-end;justify-content:center;z-index:50;padding:0}
+  .sheet{background:var(--bg2);border:1px solid var(--line);border-radius:22px 22px 0 0;width:100%;max-width:560px;max-height:88vh;overflow:auto;padding:22px 20px 28px}
+  .sheet h2{font-size:1.1rem;margin-bottom:8px}
+  .sheet label{display:block;font-size:.8rem;color:var(--muted);margin:14px 0 6px;font-weight:600}
+  .sheet .val{color:var(--accent2)}
+  .sheet select{width:100%;padding:12px;border-radius:12px;background:var(--card);color:var(--text);border:1px solid var(--line);font-size:.95rem}
+  .sheet input[type=range]{width:100%;accent-color:var(--accent)}
+  .sheet .hint{font-size:.8rem;color:var(--muted);line-height:1.5}
+  .sheet .pack{margin-top:14px;font-size:.82rem;padding:10px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
+  .guide{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+  .switch{display:flex;align-items:center;gap:10px;font-size:1.02rem;margin:8px 0 2px;cursor:pointer;color:var(--text)}
+  .switch input{width:22px;height:22px;accent-color:var(--accent)}
+  .hdrow{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:13px;padding:11px 13px;margin-bottom:8px}
+  .hdname{flex:1;font-weight:700;font-size:.94rem}
+  .hdbtn{border:1px solid var(--accent);background:var(--accent);color:#fff;border-radius:11px;padding:9px 13px;font-size:.84rem;font-weight:800;cursor:pointer;white-space:nowrap}
+  .hdbtn.dl{background:#2f7fd6;border-color:#2f7fd6}
+  .hdbtn.on{background:var(--good);border-color:var(--good)}
+  .hdbtn[disabled]{opacity:.7}
+  .guide summary{cursor:pointer;font-weight:700;font-size:.88rem}
+  .guide p{font-size:.82rem;color:var(--text);margin-top:8px;line-height:1.5}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Noto+Serif+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style id="ed">
+  /* ===== Editorial · diccionario tipográfico, papel-oscuro, oro ===== */
+  :root[data-theme="dark"]{
+    --bg:#15120C; --surface:#1B1710; --surface-2:#1E1B16;
+    --line:#2E2719; --line-soft:#221C12; --leader:#4A4030;
+    --text:#EFEAE0; --text-hi:#F3EEE3; --text-2:#BCAE98; --muted:#94897A; --faint:#7C7163;
+    --accent:#C9A24B; --accent-ink:#1B1710; --good:#C9A24B; --bad:#B4543F;
+  }
+  :root[data-theme="light"]{
+    --bg:#F4EFE3; --surface:#FBF7EE; --surface-2:#F0E9DA;
+    --line:#E0D6C2; --line-soft:#EAE2D2; --leader:#C9BCA0;
+    --text:#2A2419; --text-hi:#1C1810; --text-2:#5C5340; --muted:#897F6B; --faint:#A89C84;
+    --accent:#A87E2C; --accent-ink:#FBF7EE; --good:#A87E2C; --bad:#A4472F;
+  }
+  :root{
+    --r-card:6px; --r-btn:6px; --r-pill:999px; --pad-screen:24px;
+    --f-ko:'Noto Serif KR','AppleMyungjo','Apple Myungjo','Batang','Nanum Myeongjo',serif;
+    --f-disp:'Newsreader',Georgia,'Times New Roman',serif;
+    --f-ui:'Pretendard','Pretendard Variable',-apple-system,BlinkMacSystemFont,system-ui,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{font-family:var(--f-ui);background:var(--bg)!important;color:var(--text);min-height:100vh;line-height:1.5;padding:0 var(--pad-screen) 40px}
+  .wrap{max-width:460px;margin:0 auto}
+  /* header */
+  header{display:flex;align-items:flex-start;justify-content:space-between;padding:18px 0 2px;gap:8px;border:0;box-shadow:none}
+  .brand .title{font-family:var(--f-disp);font-size:21px;font-weight:500;color:var(--text);letter-spacing:.01em}
+  .brand .subtitle{font-size:11px;color:var(--muted);letter-spacing:.04em;margin-top:1px}
+  .hdr-right{display:flex;align-items:center;gap:14px}
+  .streak{background:none;border:0;padding:0;font-size:13px;color:var(--accent);font-weight:600;font-family:var(--f-ui)}
+  .iconbtn{background:var(--surface);border:1px solid var(--line);color:var(--text);font-size:15px;cursor:pointer;padding:0 10px;border-radius:var(--r-btn);line-height:1;height:36px;min-width:38px;display:inline-flex;align-items:center;justify-content:center}
+  .voz-link{display:inline-flex;align-items:center;gap:5px;background:var(--surface);border:1px solid var(--line);color:var(--text);font-family:var(--f-ui);font-style:normal;font-size:12px;font-weight:600;cursor:pointer;padding:0 11px;height:36px;border-radius:var(--r-btn)}
+  .voz-link::before{content:"🔈";font-size:13px}
+  .iconbtn:hover,.voz-link:hover{border-color:var(--accent);color:var(--accent)}
+  .iconbtn:active,.voz-link:active{transform:scale(.96)}
+  /* tabs */
+  .tabs{display:flex;gap:6px;padding:16px 0 0;margin:0;border:0;background:none}
+  .tab{flex:1;background:var(--surface);border:1px solid var(--line);box-shadow:none;font-family:var(--f-disp);font-size:15px;color:var(--text-2);padding:0 4px;cursor:pointer;min-height:46px;font-weight:400;font-style:normal;border-radius:var(--r-btn);text-align:center}
+  .tab.active{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-style:italic;font-weight:600}
+  .tab:hover{border-color:var(--accent)}
+  .tab:active{transform:scale(.98)}
+  /* panels */
+  .panel{display:none;padding-top:0;animation:none}
+  .panel.active{display:block;animation:fade .25s ease}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  .sectitle{font-family:var(--f-ui);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:22px 0 0}
+  .rule{height:1px;background:var(--line);margin:18px 0}
+  /* cards head */
+  .cards-head{display:flex;align-items:center;justify-content:space-between;margin-top:20px}
+  .cards-head .sectitle{margin:0}
+  .cards-head-right{display:flex;align-items:center;gap:12px}
+  .counter-no{font-family:var(--f-disp);font-style:italic;font-size:13px;color:var(--faint)}
+  .lvl-sel{font-family:var(--f-disp);font-style:italic;font-size:14px;color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-btn);padding:6px 8px;cursor:pointer}
+  /* flashcard */
+  .flashcard{perspective:1400px;height:408px;margin-top:18px}
+  .fc-inner{position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d;cursor:pointer}
+  .fc-inner.flipped{transform:rotateY(180deg)}
+  .fc-face{position:absolute;inset:0;backface-visibility:hidden;border:1px solid var(--line);border-radius:var(--r-card);background:var(--surface)!important;padding:26px;display:flex;flex-direction:column;justify-content:flex-start;text-align:left;align-items:stretch}
+  .fc-back{transform:rotateY(180deg)}
+  .fc-poslabel{font-family:var(--f-ui);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:600}
+  .fc-kr{font-family:var(--f-ko);font-size:60px;font-weight:500;color:var(--text-hi);line-height:1.05;margin-top:16px}
+  .fc-rom{font-family:var(--f-disp);font-style:italic;font-size:20px;color:var(--text-2);margin-top:8px}
+  .fc-cardrule{height:1px;background:var(--line);margin:22px 0}
+  .fc-hint{font-family:var(--f-disp);font-style:italic;font-size:16px;color:var(--faint);line-height:1.5}
+  .fc-listen{display:inline-flex;align-items:center;gap:7px;color:var(--accent);font-family:var(--f-ui);font-size:13px;font-weight:600;cursor:pointer;background:var(--surface-2);border:1px solid var(--line);padding:9px 14px;border-radius:var(--r-pill);align-self:flex-start}
+  .fc-listen:hover{border-color:var(--accent)}
+  .fc-spacer{flex:1}
+  .fc-bk-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .fc-kr-sm{font-family:var(--f-ko);font-size:38px;font-weight:500;color:var(--text-hi);line-height:1}
+  .fc-rom-sm{font-family:var(--f-disp);font-style:italic;font-size:16px;color:var(--text-2)}
+  .fc-deflabel{font-family:var(--f-ui);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  .fc-def{font-family:var(--f-disp);font-size:30px;font-weight:500;color:var(--text-hi);margin-top:6px}
+  .fc-ex{font-family:var(--f-disp);font-style:italic;font-size:16px;color:var(--text-2);line-height:1.55;margin-top:14px}
+  .fc-ex .exk{color:var(--text-hi);font-style:normal}
+  .fc-ex .exs{display:block;color:var(--faint);margin-top:2px}
+  /* state buttons */
+  .reveal-btn{display:block;width:100%;text-align:center;padding:15px 0;border:1.5px solid var(--accent);border-radius:var(--r-btn);background:none;color:var(--text);font-family:var(--f-disp);font-style:italic;font-size:17px;cursor:pointer;margin-top:18px}
+  .rate-row{display:flex;gap:12px;margin-top:18px}
+  .rate-btn{flex:1;text-align:center;padding:14px 0;border-radius:var(--r-btn);font-family:var(--f-disp);font-style:italic;font-size:16px;cursor:pointer;border:1px solid var(--leader);background:none;color:var(--text-2)}
+  .rate-btn.know{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+  .nav-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 0 0}
+  .nav-row button{flex:1;background:var(--surface);border:1px solid var(--line);color:var(--text-2);font-family:var(--f-disp);font-style:italic;font-size:15px;cursor:pointer;min-height:46px;border-radius:var(--r-btn)}
+  .nav-row button:hover{border-color:var(--accent);color:var(--accent)}
+  .reveal-btn:active,.rate-btn:active,.nav-row button:active,.btn-primary:active,.btn-ghost:active,.cat-row button:active,.fc-listen:active,.listen:active,.phrase .play:active,.hdbtn:active,.btn:active{transform:scale(.98)}
+  /* phrases */
+  .cat-row{display:flex;gap:8px;overflow-x:auto;padding:16px 0 6px;margin:0}
+  .cat-row button{flex:none;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-pill);font-family:var(--f-disp);font-size:14px;color:var(--text-2);padding:8px 14px;cursor:pointer;white-space:nowrap;font-style:normal}
+  .cat-row button.active{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-style:italic;font-weight:600}
+  .cat-row button:hover{border-color:var(--accent)}
+  .phrase{background:none;border:0;border-bottom:1px solid var(--line-soft);border-radius:0;display:flex;align-items:center;gap:14px;padding:15px 0;margin:0}
+  .phrase .play{flex:none;width:36px;height:36px;border-radius:var(--r-pill);border:1px solid var(--accent);background:none;color:var(--accent);font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .phrase .ptext{flex:1}
+  .phrase .pk{font-family:var(--f-ko);font-size:21px;font-weight:500;color:var(--text);line-height:1.2}
+  .phrase .pr{font-family:var(--f-disp);font-style:italic;font-size:13px;color:var(--accent);margin-top:2px}
+  .phrase .pe{font-size:13px;color:var(--muted);margin-top:2px}
+  /* hoy */
+  .greet{font-family:var(--f-disp);font-size:34px;font-weight:500;color:var(--text-hi);margin-top:8px}
+  .greet-sub{font-family:var(--f-disp);font-style:italic;font-size:16px;color:var(--faint);margin-top:4px}
+  .feature-card{border:1px solid var(--line);border-radius:var(--r-card);background:var(--surface);padding:20px;margin-top:18px;text-align:left}
+  .feature-card .dk{font-family:var(--f-ko);font-size:26px;font-weight:500;color:var(--text-hi);line-height:1.3}
+  .feature-card .dr{font-family:var(--f-disp);font-style:italic;font-size:15px;color:var(--accent);margin-top:8px}
+  .feature-card .de{font-size:14px;color:var(--muted);margin-top:6px}
+  .today-row{display:flex;align-items:baseline;gap:8px;margin-top:10px;font-family:var(--f-disp)}
+  .today-n{font-size:26px;color:var(--text-hi)}
+  .today-lbl{font-size:14px;color:var(--muted);font-style:italic}
+  .today-bar{height:4px;background:var(--line-soft);border-radius:2px;overflow:hidden;margin-top:10px}
+  .today-bar>i{display:block;height:100%;background:var(--accent);width:0}
+  .listen{display:inline-flex;align-items:center;gap:7px;color:var(--accent);background:var(--surface-2);border:1px solid var(--line);font-family:var(--f-ui);font-size:13px;font-weight:600;cursor:pointer;margin-top:14px;padding:9px 14px;border-radius:var(--r-pill);width:auto}
+  .listen:hover{border-color:var(--accent)}
+  /* quiz */
+  .quizbox{border:1px solid var(--line);border-radius:var(--r-card);background:var(--surface);padding:18px;margin-top:14px}
+  .quizbox .q{font-family:var(--f-disp);font-size:18px;font-weight:500;color:var(--text-hi);margin-bottom:14px;line-height:1.4}
+  .opt{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--surface-2);color:var(--text);padding:13px 15px;border-radius:var(--r-btn);margin-bottom:9px;font-family:var(--f-disp);font-size:16px;font-weight:400;cursor:pointer}
+  .opt:hover{border-color:var(--accent)}
+  .opt.correct{background:none;border-color:var(--accent);color:var(--accent)}
+  .opt.wrong{background:none;border-color:var(--bad);color:var(--bad)}
+  .opt:disabled{cursor:default}
+  .quiz-fb{text-align:center;margin-top:6px;font-family:var(--f-disp);font-style:italic;font-weight:400;min-height:24px}
+  .quiz-done{text-align:center;padding:10px}
+  .quiz-done .score{font-family:var(--f-disp);font-size:48px;font-weight:500;color:var(--accent)}
+  .counter{text-align:left;font-family:var(--f-disp);font-style:italic;font-size:13px;color:var(--faint);margin-bottom:10px}
+  /* repaso informe */
+  .informe-hero{display:flex;align-items:center;justify-content:space-between;margin-top:14px}
+  .pct{font-family:var(--f-disp);font-size:74px;font-weight:500;color:var(--text-hi);line-height:.9;letter-spacing:-.02em}
+  .hero-sub{font-family:var(--f-disp);font-style:italic;font-size:16px;color:var(--faint);margin-top:8px;line-height:1.4}
+  .ring{position:relative;width:108px;height:108px;flex:none}
+  .ring svg{transform:rotate(-90deg)}
+  .ring-center{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--f-disp);font-style:italic;font-size:13px;color:var(--text-2)}
+  .lvlrow{padding:13px 0 14px;border-bottom:1px solid var(--line-soft)}
+  .lvlrow .top{display:flex;align-items:baseline;justify-content:space-between;font-family:var(--f-disp)}
+  .lvlrow .lname{font-size:17px;color:var(--text)}
+  .lvlrow .leader{flex:1;border-bottom:1px dotted var(--leader);margin:0 12px 4px}
+  .lvlrow .lval{font-size:15px;color:var(--text-2);white-space:nowrap}
+  .lvlrow .lval i{color:var(--accent);font-style:italic}
+  .lvlrow .bar{height:3px;background:var(--line-soft);margin-top:10px;overflow:hidden}
+  .lvlrow .bar>i{display:block;height:100%;background:var(--accent)}
+  .summary{font-family:var(--f-disp);font-style:italic;font-size:16px;color:var(--faint);line-height:1.5;margin-top:20px}
+  .summary b{color:var(--text);font-style:normal;font-weight:500}
+  .empty{font-family:var(--f-disp);font-style:italic;color:var(--faint);text-align:center;padding:24px 12px;border:1px dashed var(--line);border-radius:var(--r-card);margin-top:10px;background:none}
+  .diff{background:none;border:0;border-bottom:1px solid var(--line-soft);border-radius:0;display:flex;align-items:center;gap:12px;padding:13px 0;margin:0}
+  .diff .badge{margin-right:0}
+  .diff .dk{font-family:var(--f-ko);font-size:19px;font-weight:500;color:var(--text)}
+  .diff .dr{font-family:var(--f-disp);font-style:italic;font-size:13px;color:var(--accent)}
+  .diff .de{font-size:13px;color:var(--muted)}
+  .diff .grow{flex:1}
+  .diff button{background:none;border:1px solid var(--line);border-radius:var(--r-pill);width:36px;height:36px;cursor:pointer;color:var(--accent);font-size:15px}
+  .diff .ok{color:var(--accent);border-color:var(--accent)}
+  .diff .snd{color:var(--accent)}
+  /* badges (niveles) */
+  .badge{display:inline-block;font-family:var(--f-ui);font-size:10px;font-weight:700;padding:2px 7px;border-radius:var(--r-pill);letter-spacing:.04em;border:1px solid var(--accent);color:var(--accent);background:none}
+  .badge.b1,.badge.b2,.badge.b3{border-color:var(--accent);color:var(--accent);background:none}
+  /* buttons generic */
+  .btn-primary{display:block;width:100%;text-align:center;padding:15px 0;background:var(--accent);color:var(--accent-ink);border:0;border-radius:var(--r-btn);font-family:var(--f-disp);font-style:italic;font-size:17px;font-weight:600;cursor:pointer;margin-top:18px}
+  .btn-ghost{display:block;width:100%;max-width:240px;margin:22px auto 0;text-align:center;padding:13px 0;background:none;border:1px solid var(--line);border-radius:var(--r-btn);color:var(--muted);font-family:var(--f-disp);font-style:italic;font-size:15px;cursor:pointer}
+  .hidden{display:none!important}
+  footer{text-align:center;color:var(--faint);font-size:11px;margin-top:28px;line-height:1.7;font-family:var(--f-disp);font-style:italic}
+  /* settings sheet (editorial) */
+  .overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);backdrop-filter:blur(2px);display:flex;align-items:flex-end;justify-content:center;z-index:50}
+  .sheet{background:var(--surface);border:1px solid var(--line);border-radius:14px 14px 0 0;width:100%;max-width:460px;max-height:88vh;overflow:auto;padding:22px 20px 28px}
+  .sheet h2{font-family:var(--f-disp);font-size:20px;font-weight:500;margin-bottom:8px;color:var(--text-hi)}
+  .sheet label{display:block;font-size:12px;color:var(--muted);margin:14px 0 6px;font-weight:600}
+  .sheet .val{color:var(--accent)}
+  .sheet select{width:100%;padding:11px;border-radius:var(--r-btn);background:var(--surface-2);color:var(--text);border:1px solid var(--line);font-family:var(--f-disp);font-size:15px}
+  .sheet input[type=range]{width:100%;accent-color:var(--accent)}
+  .sheet .hint{font-size:12px;color:var(--muted);line-height:1.5;font-family:var(--f-ui)}
+  .switch{display:flex;align-items:center;gap:10px;font-size:16px;margin:8px 0 2px;cursor:pointer;color:var(--text);font-weight:600;font-family:var(--f-ui)}
+  .switch input{width:22px;height:22px;accent-color:var(--accent)}
+  .hdrow{display:flex;align-items:center;gap:10px;border:0;border-bottom:1px solid var(--line-soft);border-radius:0;padding:12px 0;background:none}
+  .hdname{flex:1;font-weight:600;font-size:14px;font-family:var(--f-ui)}
+  .hdbtn{border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);border-radius:var(--r-btn);padding:9px 13px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;font-family:var(--f-ui)}
+  .hdbtn.dl{background:none;color:var(--accent)}
+  .hdbtn.on{background:var(--accent);color:var(--accent-ink)}
+  .hdbtn[disabled]{opacity:.6}
+  .guide{margin-top:16px;border:0;border-top:1px solid var(--line);border-radius:0;padding:12px 0 0;background:none}
+  .guide summary{cursor:pointer;font-weight:600;font-size:13px;color:var(--text);font-family:var(--f-ui)}
+  .guide p{font-size:12px;color:var(--text-2);margin-top:8px;line-height:1.5}
+  .btn{display:block;width:100%;text-align:center;padding:12px;border-radius:var(--r-btn);background:none;border:1px solid var(--line);color:var(--text);cursor:pointer;font-family:var(--f-disp);font-style:italic;font-size:15px}
+  .btn-accent{background:var(--accent);color:var(--accent-ink);border:0;font-weight:600}
+  .btnrow{display:flex;gap:8px;margin-top:6px;margin-bottom:0}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <h1>Coreano Diario <small>한국어 · 매일 연습</small></h1>
-    <div class="streak">🔥 <span>Racha</span> <b id="streakNum">0</b></div>
+    <div class="brand">
+      <div class="title">Coreano Diario</div>
+      <div class="subtitle">한국어 · 매일 연습</div>
+    </div>
+    <div class="hdr-right">
+      <span class="streak">🔥 <b id="streakNum">0</b></span>
+      <button id="themeBtn" class="iconbtn" title="Tema claro/oscuro · 테마">☾</button>
+      <button id="gear" class="voz-link" title="Voz · 음성">Voz</button>
+    </div>
   </header>
 
-  <nav>
-    <button class="tab active" data-tab="cards">📇 Tarjetas</button>
-    <button class="tab" data-tab="phrases">💬 Frases</button>
-    <button class="tab" data-tab="daily">⭐ Hoy</button>
-    <button class="tab" data-tab="review">📊 Repaso</button>
+  <!-- PANEL DE VOZ -->
+  <div class="overlay hidden" id="settings">
+    <div class="sheet">
+      <h2>🔊 Voz · 음성</h2>
+      <p class="hint">✨ <b>Voz HD</b>: voces neuronales que se <b>descargan UNA vez</b> (con wifi) y quedan en el teléfono <b>para siempre, sin internet</b>. 고품질 음성을 한 번 받으면 오프라인 영구 사용.</p>
+
+      <label class="switch"><input type="checkbox" id="hdOn"> <b>Usar Voz HD ✨</b></label>
+      <p class="hint" style="margin:2px 0 8px">Apagado = voz normal del teléfono.</p>
+      <div id="hdList"></div>
+
+      <label style="margin-top:16px">Voz del teléfono · 폰 음성 <span class="hint">(cuando Voz HD está apagada)</span></label>
+      <select id="voiceSel"></select>
+      <label style="display:flex;align-items:center;gap:8px;margin-top:8px;font-weight:500;color:var(--muted)">
+        <input type="checkbox" id="showAll" style="width:auto;accent-color:var(--accent)"> Mostrar todas las voces · 모든 음성 보기
+      </label>
+      <label>Velocidad · 속도 <span id="rateVal" class="val"></span> <span class="hint">(voz del teléfono)</span></label>
+      <input type="range" id="rateInp" min="0.5" max="1.5" step="0.05">
+      <label>Tono · 톤 <span id="pitchVal" class="val"></span></label>
+      <input type="range" id="pitchInp" min="0.7" max="1.3" step="0.05">
+      <div class="btnrow" style="margin-top:6px">
+        <button id="voiceTest" class="btn btn-accent">▶ Probar · 들어보기</button>
+      </div>
+      <details class="guide">
+        <summary>📲 Instalar voz premium / 고품질 음성 설치</summary>
+        <p><b>iPhone:</b> Ajustes → Accesibilidad → Contenido hablado → Voces → Coreano → descarga la voz <b>"Yuna (Mejorada/Premium)"</b>. Luego elígela arriba.</p>
+        <p><b>Android:</b> Ajustes → Administración general → Texto a voz → motor de Google → instala el paquete de voz coreano (neural). Reinicia la app y elige la voz arriba.</p>
+        <p class="hint">El <b>pack de audio</b> (voz grabada, igual en todos los teléfonos) es opcional y se añade aparte. Mira el archivo de instrucciones.</p>
+      </details>
+      <button id="settingsClose" class="btn" style="margin-top:12px">Cerrar · 닫기</button>
+    </div>
+  </div>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="cards">Tarjetas</button>
+    <button class="tab" data-tab="phrases">Frases</button>
+    <button class="tab" data-tab="daily">Hoy</button>
+    <button class="tab" data-tab="review">Repaso</button>
   </nav>
 
-  <!-- FLASHCARDS -->
+  <!-- TARJETAS -->
   <section class="panel active" id="cards">
-    <div class="sectitle">Vocabulario · 단어 <span id="vocabCount" style="color:var(--accent2)"></span></div>
-    <div class="lvl-pills" id="lvlPills">
-      <button data-l="0" class="active">Todos</button>
-      <button data-l="1">TOPIK 1급</button>
-      <button data-l="2">TOPIK 2급</button>
-      <button data-l="3">TOPIK 3급</button>
+    <div class="cards-head">
+      <div class="sectitle" id="cardsTitle">Vocabulario</div>
+      <div class="cards-head-right">
+        <select id="lvlSel" class="lvl-sel">
+          <option value="0">Todos</option>
+          <option value="1">1급</option>
+          <option value="2">2급</option>
+          <option value="3">3급</option>
+        </select>
+        <button id="exitToday" class="lvl-sel hidden">Todo el nivel ›</button>
+        <span class="counter-no" id="cardCounter">no. 01 / 12</span>
+      </div>
     </div>
-    <div class="progress"><span id="cardProg" style="width:0%"></span></div>
-    <div class="counter" id="cardCounter">1 / 1</div>
+    <span id="cardProg" style="display:none"></span>
     <div class="flashcard">
       <div class="fc-inner" id="fcInner">
         <div class="fc-face fc-front">
-          <span class="fc-badge badge b1" id="fcBadgeF">1급</span>
-          <div class="fc-kr" id="fcKr">안녕</div>
-          <div class="fc-romanji" id="fcRom">annyeong</div>
-          <div class="fc-hint">Toca para ver el significado ↻</div>
+          <div class="fc-poslabel" id="fcPos">Sustantivo · 1급</div>
+          <div class="fc-kr" id="fcKr">신문</div>
+          <div class="fc-rom" id="fcRom">/ sinmun /</div>
+          <div class="fc-cardrule"></div>
+          <div class="fc-hint">Toca la tarjeta para revelar la definición.</div>
+          <div class="fc-spacer"></div>
+          <button class="fc-listen" id="cardAudio"><span style="font-size:11px">▷</span> Escuchar pronunciación</button>
         </div>
         <div class="fc-face fc-back">
-          <span class="fc-badge badge b1" id="fcBadgeB">1급</span>
-          <div class="fc-es" id="fcEs">hola</div>
-          <div class="fc-tag" id="fcTag">saludo</div>
+          <div class="fc-bk-head">
+            <span class="fc-kr-sm" id="fcKrSm">신문</span>
+            <span class="fc-rom-sm" id="fcRomSm">/ sinmun /</span>
+            <button class="fc-listen" id="cardAudio2"><span style="font-size:11px">▷</span></button>
+          </div>
+          <div class="fc-cardrule"></div>
+          <div class="fc-deflabel">Definición</div>
+          <div class="fc-def" id="fcDef">periódico</div>
           <div class="fc-ex" id="fcEx"></div>
+          <button class="fc-listen" id="exAudio" style="margin-top:12px"><span style="font-size:11px">▷</span> Escuchar ejemplo</button>
         </div>
       </div>
     </div>
-    <div class="btnrow" id="rateRow" style="display:none">
-      <button class="btn btn-bad" id="rateBad">✗ No la sé</button>
-      <button class="btn btn-good" id="rateGood">✓ La sé</button>
+    <button class="reveal-btn active-press" id="revealBtn">Revelar definición</button>
+    <div class="rate-row" id="rateRow" style="display:none">
+      <button class="rate-btn active-press" id="rateBad">No la sé</button>
+      <button class="rate-btn know active-press" id="rateGood">La sé</button>
     </div>
-    <div class="btnrow">
-      <button class="btn btn-audio" id="cardAudio">🔊</button>
-      <button class="btn" id="cardPrev">← Atrás</button>
-      <button class="btn btn-accent" id="cardNext">Siguiente →</button>
+    <div class="nav-row">
+      <button id="cardPrev">‹ Anterior</button>
+      <button id="cardNext">Siguiente ›</button>
     </div>
-    <div class="counter">💡 Gira la tarjeta y marca <b style="color:var(--good)">✓ La sé</b> / <b style="color:var(--bad)">✗ No la sé</b> · se guarda tu progreso</div>
   </section>
 
   <!-- PHRASES -->
   <section class="panel" id="phrases">
     <div class="sectitle">Expresiones diarias · 일상 표현</div>
-    <div class="cat-pills" id="catPills"></div>
+    <div class="cat-row" id="catPills"></div>
     <div id="phraseList"></div>
   </section>
 
-  <!-- DAILY -->
+  <!-- HOY -->
   <section class="panel" id="daily">
-    <div class="sectitle">Frase del día · 오늘의 문장</div>
-    <div class="daily">
-      <div class="label">⭐ Hoy aprendes</div>
+    <div class="sectitle" id="hoyLabel">Hoy · 오늘</div>
+    <div class="greet" id="greet">Buenos días.</div>
+    <div class="greet-sub" id="greetSub"></div>
+    <div class="feature-card">
+      <div class="sectitle" style="margin-top:0">Palabras de hoy · 오늘의 단어</div>
+      <div class="today-row"><span class="today-n" id="todayN">0 / 10</span> <span class="today-lbl">estudiadas hoy</span></div>
+      <div class="today-bar"><i id="todayBar"></i></div>
+      <button class="btn-primary" id="startToday" style="margin-top:14px">Estudiar palabras de hoy →</button>
+    </div>
+    <div class="feature-card">
+      <div class="sectitle" style="margin-top:0">Frase del día · 오늘의 문장</div>
       <div class="dk" id="dailyKr"></div>
       <div class="dr" id="dailyRom"></div>
       <div class="de" id="dailyEs"></div>
-      <button class="btn btn-audio" id="dailyAudio" style="margin:16px auto 0;width:56px">🔊</button>
+      <button class="listen" id="dailyAudio"><span style="font-size:11px">▷</span> Escuchar</button>
     </div>
 
     <div class="sectitle">Mini quiz · 미니 퀴즈</div>
@@ -219,16 +493,28 @@
 
   <!-- REPASO / PROGRESO -->
   <section class="panel" id="review">
-    <div class="sectitle">Mi progreso · 내 진행 상황</div>
-    <div class="stats" id="statsGrid"></div>
-    <div class="lvlbars" id="lvlBars"></div>
-
-    <div class="sectitle" style="margin-top:18px">Palabras difíciles · 틀린 단어 <span id="diffCount" style="color:var(--bad)"></span></div>
-    <div class="empty" id="diffEmpty">Aún no hay palabras difíciles. ¡Estudia tarjetas o haz el quiz! 🎯</div>
-    <div id="diffWrap" class="hidden">
-      <div class="btnrow" style="margin-bottom:12px">
-        <button class="btn btn-accent" id="startRquiz">📝 Quiz de difíciles</button>
+    <div class="sectitle">Informe de progreso</div>
+    <div class="informe-hero">
+      <div>
+        <div class="pct" id="domPct">0%</div>
+        <div class="hero-sub" id="domSub">de dominio · 0 / 0</div>
       </div>
+      <div class="ring">
+        <svg width="108" height="108" viewBox="0 0 108 108">
+          <circle cx="54" cy="54" r="47" fill="none" stroke="var(--line)" stroke-width="6"></circle>
+          <circle id="ringFg" cx="54" cy="54" r="47" fill="none" stroke="var(--accent)" stroke-width="6" stroke-dasharray="295" stroke-dashoffset="295" stroke-linecap="butt"></circle>
+        </svg>
+        <div class="ring-center" id="ringCenter">0/0</div>
+      </div>
+    </div>
+    <div class="rule"></div>
+    <div id="lvlBars"></div>
+    <div class="summary" id="reviewSummary"></div>
+
+    <div class="sectitle" style="margin-top:24px">Palabras difíciles · 틀린 단어 <span id="diffCount"></span></div>
+    <div class="empty" id="diffEmpty">Aún no hay palabras difíciles. Estudia tarjetas o haz el quiz.</div>
+    <div id="diffWrap" class="hidden">
+      <button class="btn-primary active-press" id="startRquiz" style="margin-bottom:6px">Quiz de difíciles</button>
       <div id="diffList"></div>
 
       <div class="quizbox hidden" id="rquizBox" style="margin-top:14px">
@@ -246,15 +532,10 @@
       </div>
     </div>
 
-    <div style="text-align:center;margin-top:22px">
-      <button class="btn" id="resetProg" style="max-width:240px;margin:0 auto;color:var(--muted)">↺ Reiniciar progreso</button>
-    </div>
+    <button class="btn-ghost active-press" id="resetProg">↺ Reiniciar progreso</button>
   </section>
 
-  <footer>
-    Practica unos minutos cada día · 매일 조금씩!<br>
-    Vocabulario TOPIK 1–3급 · el orden y el contenido del día cambian solos.
-  </footer>
+  <footer>Practica unos minutos cada día · 매일 조금씩</footer>
 </div>
 
 <script>
@@ -362,7 +643,7 @@ const VOCAB = [
   {kr:"좋아하다",rom:"joahada",es:"gustar",tag:"verbos",lvl:2,ex:["커피를 좋아해요.","Me gusta el café."]},
   {kr:"바쁘다",rom:"bappeuda",es:"estar ocupado",tag:"adjetivos",lvl:2,ex:["오늘 바빠요.","Hoy estoy ocupado."]},
   {kr:"아프다",rom:"apeuda",es:"doler / enfermo",tag:"adjetivos",lvl:2,ex:["배가 아파요.","Me duele el estómago."]},
-  {kr:"행복하다",rom:"haengbokada",es:"ser feliz",tag:"sentimientos",lvl:2,ex:["정말 행복해요.","Soy muy feliz."]},
+  {kr:"행복하다",rom:"haengbokada",es:"ser feliz",tag:"adjetivos",lvl:2,ex:["정말 행복해요.","Soy muy feliz."]},
   {kr:"쉽다",rom:"swipda",es:"ser fácil",tag:"adjetivos",lvl:2,ex:["시험이 쉬워요.","El examen es fácil."]},
   {kr:"어렵다",rom:"eoryeopda",es:"ser difícil",tag:"adjetivos",lvl:2,ex:["한국어가 어려워요.","El coreano es difícil."]},
   {kr:"춥다",rom:"chupda",es:"hacer frío",tag:"adjetivos",lvl:2,ex:["날씨가 추워요.","Hace frío."]},
@@ -795,7 +1076,936 @@ const VOCAB = [
   {kr:"답답하다",rom:"dapdapada",es:"ser frustrante / agobiante",tag:"adjetivos",lvl:3,ex:["마음이 답답해요.","Me siento agobiado."]},
   {kr:"귀찮다",rom:"gwichanta",es:"ser molesto / dar pereza",tag:"adjetivos",lvl:3,ex:["나가기 귀찮아요.","Me da pereza salir."]},
   {kr:"아쉽다",rom:"aswipda",es:"ser una lástima",tag:"adjetivos",lvl:3,ex:["헤어져서 아쉬워요.","Da pena despedirse."]},
-  {kr:"소중하다",rom:"sojunghada",es:"ser valioso / preciado",tag:"adjetivos",lvl:3,ex:["소중한 친구예요.","Es un amigo preciado."]}
+  {kr:"소중하다",rom:"sojunghada",es:"ser valioso / preciado",tag:"adjetivos",lvl:3,ex:["소중한 친구예요.","Es un amigo preciado."]},
+
+  /* ===== OFICIAL · ampliación 1급 ===== */
+  {kr:"나",rom:"na",es:"yo (informal)",tag:"personas",lvl:1,ex:["나는 학생이야.","Soy estudiante."]},
+  {kr:"저",rom:"jeo",es:"yo (formal)",tag:"personas",lvl:1,ex:["저는 한국 사람이에요.","Soy coreano."]},
+  {kr:"너",rom:"neo",es:"tú",tag:"personas",lvl:1,ex:["너는 누구야?","¿Quién eres tú?"]},
+  {kr:"우리",rom:"uri",es:"nosotros",tag:"personas",lvl:1,ex:["우리 같이 가요.","Vamos juntos."]},
+  {kr:"이것",rom:"igeot",es:"esto",tag:"básico",lvl:1,ex:["이것은 책이에요.","Esto es un libro."]},
+  {kr:"그것",rom:"geugeot",es:"eso",tag:"básico",lvl:1,ex:["그것을 주세요.","Dame eso."]},
+  {kr:"저것",rom:"jeogeot",es:"aquello",tag:"básico",lvl:1,ex:["저것은 뭐예요?","¿Qué es aquello?"]},
+  {kr:"때",rom:"ttae",es:"momento / cuando",tag:"tiempo",lvl:1,ex:["어릴 때","cuando era niño"]},
+  {kr:"말",rom:"mal",es:"palabra / habla",tag:"abstracto",lvl:1,ex:["말이 빨라요.","Habla rápido."]},
+  {kr:"처음",rom:"cheoeum",es:"el principio / primera vez",tag:"tiempo",lvl:1,ex:["처음 만나요.","Nos conocemos por primera vez."]},
+  {kr:"다음",rom:"daeum",es:"siguiente / lo próximo",tag:"tiempo",lvl:1,ex:["다음에 봐요.","Nos vemos la próxima."]},
+  {kr:"요즘",rom:"yojeum",es:"últimamente",tag:"tiempo",lvl:1,ex:["요즘 바빠요.","Últimamente estoy ocupado."]},
+  {kr:"잠깐",rom:"jamkkan",es:"un momento",tag:"tiempo",lvl:1,ex:["잠깐만요.","Un momento."]},
+  {kr:"하루",rom:"haru",es:"un día",tag:"tiempo",lvl:1,ex:["하루 종일 일해요.","Trabajo todo el día."]},
+  {kr:"봄",rom:"bom",es:"primavera",tag:"naturaleza",lvl:1,ex:["봄이 왔어요.","Llegó la primavera."]},
+  {kr:"가을",rom:"gaeul",es:"otoño",tag:"naturaleza",lvl:1,ex:["가을은 시원해요.","El otoño es fresco."]},
+  {kr:"쪽",rom:"jjok",es:"lado / dirección",tag:"dirección",lvl:1,ex:["이쪽으로 오세요.","Venga por aquí."]},
+  {kr:"번호",rom:"beonho",es:"número",tag:"básico",lvl:1,ex:["전화번호가 뭐예요?","¿Cuál es tu número?"]},
+  {kr:"음식",rom:"eumsik",es:"comida",tag:"comida",lvl:1,ex:["한국 음식을 좋아해요.","Me gusta la comida coreana."]},
+  {kr:"채소",rom:"chaeso",es:"verdura",tag:"comida",lvl:1,ex:["채소를 많이 먹어요.","Como muchas verduras."]},
+  {kr:"설탕",rom:"seoltang",es:"azúcar",tag:"comida",lvl:1,ex:["설탕을 넣어요.","Le pongo azúcar."]},
+  {kr:"소금",rom:"sogeum",es:"sal",tag:"comida",lvl:1,ex:["소금이 필요해요.","Hace falta sal."]},
+  {kr:"국",rom:"guk",es:"sopa",tag:"comida",lvl:1,ex:["국이 뜨거워요.","La sopa está caliente."]},
+  {kr:"국수",rom:"guksu",es:"fideos",tag:"comida",lvl:1,ex:["국수를 먹어요.","Como fideos."]},
+  {kr:"숟가락",rom:"sutgarak",es:"cuchara",tag:"objetos",lvl:1,ex:["숟가락 주세요.","Una cuchara, por favor."]},
+  {kr:"젓가락",rom:"jeotgarak",es:"palillos",tag:"objetos",lvl:1,ex:["젓가락으로 먹어요.","Como con palillos."]},
+  {kr:"접시",rom:"jeopsi",es:"plato",tag:"objetos",lvl:1,ex:["접시가 깨졌어요.","El plato se rompió."]},
+  {kr:"컵",rom:"keop",es:"vaso / taza",tag:"objetos",lvl:1,ex:["컵에 물을 따라요.","Sirvo agua en el vaso."]},
+  {kr:"병",rom:"byeong",es:"botella / enfermedad",tag:"objetos",lvl:1,ex:["물 한 병 주세요.","Una botella de agua."]},
+  {kr:"부엌",rom:"bueok",es:"cocina (lugar)",tag:"lugares",lvl:1,ex:["부엌에서 요리해요.","Cocino en la cocina."]},
+  {kr:"거실",rom:"geosil",es:"sala de estar",tag:"lugares",lvl:1,ex:["거실이 넓어요.","La sala es amplia."]},
+  {kr:"층",rom:"cheung",es:"piso (planta)",tag:"lugares",lvl:1,ex:["삼 층에 살아요.","Vivo en el tercer piso."]},
+  {kr:"수건",rom:"sugeon",es:"toalla",tag:"objetos",lvl:1,ex:["수건으로 닦아요.","Me seco con la toalla."]},
+  {kr:"비누",rom:"binu",es:"jabón",tag:"objetos",lvl:1,ex:["비누로 씻어요.","Me lavo con jabón."]},
+  {kr:"길",rom:"gil",es:"calle / camino",tag:"lugares",lvl:1,ex:["길이 막혀요.","La calle está atascada."]},
+  {kr:"택시",rom:"taeksi",es:"taxi",tag:"transporte",lvl:1,ex:["택시를 타요.","Tomo un taxi."]},
+  {kr:"비행기",rom:"bihaenggi",es:"avión",tag:"transporte",lvl:1,ex:["비행기로 가요.","Voy en avión."]},
+  {kr:"자전거",rom:"jajeongeo",es:"bicicleta",tag:"transporte",lvl:1,ex:["자전거를 타요.","Monto en bicicleta."]},
+  {kr:"바지",rom:"baji",es:"pantalones",tag:"objetos",lvl:1,ex:["바지를 입어요.","Me pongo los pantalones."]},
+  {kr:"치마",rom:"chima",es:"falda",tag:"objetos",lvl:1,ex:["치마가 예뻐요.","La falda es bonita."]},
+  {kr:"양말",rom:"yangmal",es:"calcetines",tag:"objetos",lvl:1,ex:["양말을 신어요.","Me pongo los calcetines."]},
+  {kr:"공책",rom:"gongchaek",es:"cuaderno",tag:"objetos",lvl:1,ex:["공책에 써요.","Escribo en el cuaderno."]},
+  {kr:"연필",rom:"yeonpil",es:"lápiz",tag:"objetos",lvl:1,ex:["연필로 그려요.","Dibujo con lápiz."]},
+  {kr:"종이",rom:"jongi",es:"papel",tag:"objetos",lvl:1,ex:["종이가 없어요.","No hay papel."]},
+  {kr:"사전",rom:"sajeon",es:"diccionario",tag:"objetos",lvl:1,ex:["사전을 찾아요.","Busco en el diccionario."]},
+  {kr:"숙제",rom:"sukje",es:"tarea / deberes",tag:"abstracto",lvl:1,ex:["숙제가 많아요.","Tengo mucha tarea."]},
+  {kr:"시험",rom:"siheom",es:"examen",tag:"abstracto",lvl:1,ex:["시험을 봐요.","Hago un examen."]},
+  {kr:"수업",rom:"sueop",es:"clase",tag:"abstracto",lvl:1,ex:["수업이 끝났어요.","La clase terminó."]},
+  {kr:"방학",rom:"banghak",es:"vacaciones (escolares)",tag:"tiempo",lvl:1,ex:["방학이 시작돼요.","Empiezan las vacaciones."]},
+  {kr:"대답",rom:"daedap",es:"respuesta",tag:"abstracto",lvl:1,ex:["대답이 없어요.","No hay respuesta."]},
+  {kr:"고양이",rom:"goyangi",es:"gato",tag:"naturaleza",lvl:1,ex:["고양이가 귀여워요.","El gato es lindo."]},
+  {kr:"강아지",rom:"gangaji",es:"perrito",tag:"naturaleza",lvl:1,ex:["강아지를 키워요.","Tengo un perrito."]},
+  {kr:"동물",rom:"dongmul",es:"animal",tag:"naturaleza",lvl:1,ex:["동물을 좋아해요.","Me gustan los animales."]},
+
+  /* ===== OFICIAL · ampliación 2급 ===== */
+  {kr:"날짜",rom:"naljja",es:"fecha",tag:"tiempo",lvl:2,ex:["날짜를 정해요.","Fijamos la fecha."]},
+  {kr:"약",rom:"yak",es:"medicina",tag:"abstracto",lvl:2,ex:["약을 먹어요.","Tomo medicina."]},
+  {kr:"감기",rom:"gamgi",es:"resfriado",tag:"abstracto",lvl:2,ex:["감기에 걸렸어요.","Me resfrié."]},
+  {kr:"환자",rom:"hwanja",es:"paciente",tag:"personas",lvl:2,ex:["환자가 많아요.","Hay muchos pacientes."]},
+  {kr:"수영",rom:"suyeong",es:"natación",tag:"actividades",lvl:2,ex:["수영을 배워요.","Aprendo a nadar."]},
+  {kr:"공연",rom:"gongyeon",es:"espectáculo / función",tag:"actividades",lvl:2,ex:["공연을 봐요.","Veo un espectáculo."]},
+  {kr:"박물관",rom:"bangmulgwan",es:"museo",tag:"lugares",lvl:2,ex:["박물관에 가요.","Voy al museo."]},
+  {kr:"정류장",rom:"jeongnyujang",es:"parada (de autobús)",tag:"lugares",lvl:2,ex:["정류장에서 기다려요.","Espero en la parada."]},
+  {kr:"역",rom:"yeok",es:"estación",tag:"lugares",lvl:2,ex:["역에서 만나요.","Nos vemos en la estación."]},
+  {kr:"거리",rom:"geori",es:"calle / distancia",tag:"lugares",lvl:2,ex:["거리가 멀어요.","La distancia es larga."]},
+  {kr:"근처",rom:"geuncheo",es:"cerca / alrededores",tag:"dirección",lvl:2,ex:["집 근처예요.","Es cerca de casa."]},
+  {kr:"주소",rom:"juso",es:"dirección (domicilio)",tag:"abstracto",lvl:2,ex:["주소를 알려 주세요.","Dame tu dirección."]},
+  {kr:"세계",rom:"segye",es:"mundo",tag:"sociedad",lvl:2,ex:["세계 여행을 해요.","Viajo por el mundo."]},
+  {kr:"구름",rom:"gureum",es:"nube",tag:"naturaleza",lvl:2,ex:["구름이 많아요.","Hay muchas nubes."]},
+  {kr:"바람",rom:"baram",es:"viento",tag:"naturaleza",lvl:2,ex:["바람이 불어요.","Sopla el viento."]},
+  {kr:"얼음",rom:"eoreum",es:"hielo",tag:"naturaleza",lvl:2,ex:["얼음이 녹아요.","El hielo se derrite."]},
+  {kr:"불",rom:"bul",es:"fuego / luz",tag:"objetos",lvl:2,ex:["불을 켜요.","Enciendo la luz."]},
+  {kr:"물건",rom:"mulgeon",es:"objeto / cosa",tag:"objetos",lvl:2,ex:["물건을 사요.","Compro cosas."]},
+  {kr:"주인",rom:"juin",es:"dueño",tag:"personas",lvl:2,ex:["가게 주인이에요.","Es el dueño de la tienda."]},
+  {kr:"사장",rom:"sajang",es:"jefe / presidente (empresa)",tag:"personas",lvl:2,ex:["사장님이 오셨어요.","Llegó el jefe."]},
+  {kr:"직원",rom:"jigwon",es:"empleado",tag:"personas",lvl:2,ex:["직원이 친절해요.","El empleado es amable."]},
+  {kr:"동료",rom:"dongnyo",es:"colega",tag:"personas",lvl:2,ex:["회사 동료예요.","Es un colega del trabajo."]},
+  {kr:"이웃",rom:"iut",es:"vecino",tag:"personas",lvl:2,ex:["이웃이 좋아요.","Tengo buenos vecinos."]},
+  {kr:"아내",rom:"anae",es:"esposa",tag:"familia",lvl:2,ex:["제 아내예요.","Es mi esposa."]},
+  {kr:"남편",rom:"nampyeon",es:"esposo",tag:"familia",lvl:2,ex:["남편이 요리해요.","Mi esposo cocina."]},
+  {kr:"어린이",rom:"eorini",es:"niño",tag:"personas",lvl:2,ex:["어린이 공원","parque infantil"]},
+  {kr:"노인",rom:"noin",es:"anciano",tag:"personas",lvl:2,ex:["노인을 도와요.","Ayudo a los ancianos."]},
+  {kr:"출근",rom:"chulgeun",es:"ir al trabajo",tag:"actividades",lvl:2,ex:["아침에 출근해요.","Voy al trabajo por la mañana."]},
+  {kr:"퇴근",rom:"toegeun",es:"salir del trabajo",tag:"actividades",lvl:2,ex:["여섯 시에 퇴근해요.","Salgo del trabajo a las seis."]},
+  {kr:"월급",rom:"wolgeup",es:"salario mensual",tag:"sociedad",lvl:2,ex:["월급을 받아요.","Cobro el salario."]},
+  {kr:"계산",rom:"gyesan",es:"cálculo / cuenta",tag:"abstracto",lvl:2,ex:["계산이 맞아요.","La cuenta es correcta."]},
+  {kr:"주문",rom:"jumun",es:"pedido (orden)",tag:"actividades",lvl:2,ex:["주문할게요.","Voy a pedir."]},
+  {kr:"배달",rom:"baedal",es:"reparto / entrega",tag:"actividades",lvl:2,ex:["배달이 빨라요.","La entrega es rápida."]},
+  {kr:"장갑",rom:"janggap",es:"guantes",tag:"objetos",lvl:2,ex:["장갑을 껴요.","Me pongo los guantes."]},
+  {kr:"반지",rom:"banji",es:"anillo",tag:"objetos",lvl:2,ex:["반지를 껴요.","Llevo un anillo."]},
+  {kr:"물고기",rom:"mulgogi",es:"pez",tag:"naturaleza",lvl:2,ex:["물고기를 키워요.","Tengo peces."]},
+  {kr:"돼지",rom:"dwaeji",es:"cerdo",tag:"naturaleza",lvl:2,ex:["돼지가 커요.","El cerdo es grande."]},
+  {kr:"닭",rom:"dak",es:"pollo / gallina",tag:"naturaleza",lvl:2,ex:["닭이 울어요.","El gallo canta."]},
+  {kr:"원하다",rom:"wonhada",es:"querer / desear",tag:"verbos",lvl:2,ex:["뭘 원해요?","¿Qué quieres?"]},
+  {kr:"고르다",rom:"goreuda",es:"elegir / escoger",tag:"verbos",lvl:2,ex:["하나를 골라요.","Escojo uno."]},
+  {kr:"정하다",rom:"jeonghada",es:"decidir / fijar",tag:"verbos",lvl:2,ex:["날짜를 정해요.","Fijo la fecha."]},
+  {kr:"모이다",rom:"moida",es:"reunirse / juntarse",tag:"verbos",lvl:2,ex:["사람들이 모여요.","La gente se reúne."]},
+  {kr:"넣다",rom:"neota",es:"meter / poner dentro",tag:"verbos",lvl:2,ex:["가방에 넣어요.","Lo meto en la mochila."]},
+  {kr:"빼다",rom:"ppaeda",es:"sacar / restar",tag:"verbos",lvl:2,ex:["설탕을 빼 주세요.","Sin azúcar, por favor."]},
+  {kr:"가져오다",rom:"gajyeooda",es:"traer",tag:"verbos",lvl:2,ex:["우산을 가져와요.","Traigo el paraguas."]},
+  {kr:"올리다",rom:"ollida",es:"subir (algo)",tag:"verbos",lvl:2,ex:["사진을 올려요.","Subo una foto."]},
+  {kr:"내리다",rom:"naerida",es:"bajar(se)",tag:"verbos",lvl:2,ex:["여기서 내려요.","Me bajo aquí."]},
+  {kr:"떨어지다",rom:"tteoreojida",es:"caerse / agotarse",tag:"verbos",lvl:2,ex:["돈이 떨어졌어요.","Se acabó el dinero."]},
+  {kr:"움직이다",rom:"umjigida",es:"moverse",tag:"verbos",lvl:2,ex:["움직이지 마세요.","No se mueva."]},
+  {kr:"멈추다",rom:"meomchuda",es:"detenerse / parar",tag:"verbos",lvl:2,ex:["차가 멈춰요.","El coche se detiene."]},
+  {kr:"싸우다",rom:"ssauda",es:"pelear / discutir",tag:"verbos",lvl:2,ex:["친구와 싸웠어요.","Me peleé con un amigo."]},
+  {kr:"이기다",rom:"igida",es:"ganar (vencer)",tag:"verbos",lvl:2,ex:["경기에서 이겼어요.","Gané el partido."]},
+  {kr:"화나다",rom:"hwanada",es:"enojarse",tag:"verbos",lvl:2,ex:["화나지 마세요.","No te enojes."]},
+  {kr:"놀라다",rom:"nollada",es:"sorprenderse",tag:"verbos",lvl:2,ex:["깜짝 놀랐어요.","Me sorprendí mucho."]},
+  {kr:"귀엽다",rom:"gwiyeopda",es:"ser lindo",tag:"adjetivos",lvl:2,ex:["아기가 귀여워요.","El bebé es lindo."]},
+  {kr:"멋있다",rom:"meositda",es:"ser genial / apuesto",tag:"adjetivos",lvl:2,ex:["옷이 멋있어요.","La ropa es genial."]},
+  {kr:"젊다",rom:"jeomda",es:"ser joven",tag:"adjetivos",lvl:2,ex:["아직 젊어요.","Todavía es joven."]},
+  {kr:"아름답다",rom:"areumdapda",es:"ser hermoso",tag:"adjetivos",lvl:2,ex:["경치가 아름다워요.","El paisaje es hermoso."]},
+  {kr:"더럽다",rom:"deoreopda",es:"ser sucio",tag:"adjetivos",lvl:2,ex:["손이 더러워요.","Las manos están sucias."]},
+  {kr:"간단하다",rom:"gandanhada",es:"ser simple / sencillo",tag:"adjetivos",lvl:2,ex:["방법이 간단해요.","El método es sencillo."]},
+  {kr:"똑똑하다",rom:"ttokttokada",es:"ser inteligente",tag:"adjetivos",lvl:2,ex:["아이가 똑똑해요.","El niño es inteligente."]},
+  {kr:"착하다",rom:"chakada",es:"ser bondadoso",tag:"adjetivos",lvl:2,ex:["마음이 착해요.","Tiene buen corazón."]},
+
+  /* ===== OFICIAL · ampliación 3급 ===== */
+  {kr:"현실",rom:"hyeonsil",es:"realidad",tag:"abstracto",lvl:3,ex:["현실이 어려워요.","La realidad es difícil."]},
+  {kr:"기억",rom:"gieok",es:"memoria / recuerdo",tag:"abstracto",lvl:3,ex:["기억이 안 나요.","No lo recuerdo."]},
+  {kr:"용기",rom:"yonggi",es:"valor (coraje)",tag:"abstracto",lvl:3,ex:["용기를 내요.","Me armo de valor."]},
+  {kr:"결심",rom:"gyeolsim",es:"determinación",tag:"abstracto",lvl:3,ex:["결심을 했어요.","Tomé una decisión firme."]},
+  {kr:"버릇",rom:"beoreut",es:"manía / hábito",tag:"abstracto",lvl:3,ex:["나쁜 버릇이에요.","Es una mala costumbre."]},
+  {kr:"거짓말",rom:"geojinmal",es:"mentira",tag:"abstracto",lvl:3,ex:["거짓말을 해요.","Dice mentiras."]},
+  {kr:"농담",rom:"nongdam",es:"broma",tag:"abstracto",lvl:3,ex:["농담이에요.","Es una broma."]},
+  {kr:"질서",rom:"jilseo",es:"orden (público)",tag:"sociedad",lvl:3,ex:["질서를 지켜요.","Respeto el orden."]},
+  {kr:"안전",rom:"anjeon",es:"seguridad",tag:"sociedad",lvl:3,ex:["안전이 제일 중요해요.","La seguridad es lo primero."]},
+  {kr:"위험",rom:"wiheom",es:"peligro",tag:"sociedad",lvl:3,ex:["위험해요!","¡Es peligroso!"]},
+  {kr:"사고",rom:"sago",es:"accidente",tag:"sociedad",lvl:3,ex:["교통사고가 났어요.","Hubo un accidente de tráfico."]},
+  {kr:"화재",rom:"hwajae",es:"incendio",tag:"sociedad",lvl:3,ex:["화재가 발생했어요.","Se produjo un incendio."]},
+  {kr:"지진",rom:"jijin",es:"terremoto",tag:"naturaleza",lvl:3,ex:["지진이 났어요.","Hubo un terremoto."]},
+  {kr:"태풍",rom:"taepung",es:"tifón",tag:"naturaleza",lvl:3,ex:["태풍이 와요.","Viene un tifón."]},
+  {kr:"오염",rom:"oyeom",es:"contaminación",tag:"sociedad",lvl:3,ex:["환경 오염이 심해요.","La contaminación es grave."]},
+  {kr:"보호",rom:"boho",es:"protección",tag:"abstracto",lvl:3,ex:["자연 보호가 필요해요.","Se necesita proteger la naturaleza."]},
+  {kr:"자원",rom:"jawon",es:"recurso",tag:"sociedad",lvl:3,ex:["자원이 부족해요.","Faltan recursos."]},
+  {kr:"전기",rom:"jeongi",es:"electricidad",tag:"sociedad",lvl:3,ex:["전기가 나갔어요.","Se fue la luz."]},
+  {kr:"기계",rom:"gigye",es:"máquina",tag:"sociedad",lvl:3,ex:["기계가 고장 났어요.","La máquina se averió."]},
+  {kr:"도구",rom:"dogu",es:"herramienta",tag:"objetos",lvl:3,ex:["도구를 사용해요.","Uso una herramienta."]},
+  {kr:"제품",rom:"jepum",es:"producto",tag:"sociedad",lvl:3,ex:["새 제품이에요.","Es un producto nuevo."]},
+  {kr:"상품",rom:"sangpum",es:"mercancía",tag:"sociedad",lvl:3,ex:["상품이 다양해요.","Hay variedad de productos."]},
+  {kr:"재료",rom:"jaeryo",es:"material / ingrediente",tag:"abstracto",lvl:3,ex:["재료를 준비해요.","Preparo los ingredientes."]},
+  {kr:"부자",rom:"buja",es:"rico (persona)",tag:"personas",lvl:3,ex:["부자가 되고 싶어요.","Quiero ser rico."]},
+  {kr:"세금",rom:"segeum",es:"impuesto",tag:"sociedad",lvl:3,ex:["세금을 내요.","Pago impuestos."]},
+  {kr:"이익",rom:"iik",es:"beneficio / ganancia",tag:"sociedad",lvl:3,ex:["이익이 많아요.","Hay mucha ganancia."]},
+  {kr:"손해",rom:"sonhae",es:"pérdida / daño",tag:"sociedad",lvl:3,ex:["손해를 봤어요.","Tuve una pérdida."]},
+  {kr:"수출",rom:"suchul",es:"exportación",tag:"sociedad",lvl:3,ex:["수출이 늘어요.","Aumentan las exportaciones."]},
+  {kr:"수입",rom:"suip",es:"importación / ingresos",tag:"sociedad",lvl:3,ex:["수입이 많아요.","Tiene muchos ingresos."]},
+  {kr:"생산",rom:"saengsan",es:"producción",tag:"sociedad",lvl:3,ex:["생산이 늘어요.","Aumenta la producción."]},
+  {kr:"소비",rom:"sobi",es:"consumo",tag:"sociedad",lvl:3,ex:["소비가 줄어요.","Baja el consumo."]},
+  {kr:"판매",rom:"panmae",es:"venta",tag:"sociedad",lvl:3,ex:["판매가 좋아요.","Las ventas van bien."]},
+  {kr:"유행",rom:"yuhaeng",es:"moda / tendencia",tag:"sociedad",lvl:3,ex:["유행을 따라요.","Sigo la moda."]},
+  {kr:"경쟁",rom:"gyeongjaeng",es:"competencia",tag:"sociedad",lvl:3,ex:["경쟁이 심해요.","La competencia es fuerte."]},
+  {kr:"전통",rom:"jeontong",es:"tradición",tag:"sociedad",lvl:3,ex:["전통을 지켜요.","Conservo la tradición."]},
+  {kr:"명절",rom:"myeongjeol",es:"festividad tradicional",tag:"sociedad",lvl:3,ex:["명절에 가족이 모여요.","La familia se reúne en las fiestas."]},
+  {kr:"행사",rom:"haengsa",es:"evento",tag:"sociedad",lvl:3,ex:["행사가 열려요.","Se celebra un evento."]},
+  {kr:"축제",rom:"chukje",es:"festival",tag:"sociedad",lvl:3,ex:["축제에 가요.","Voy al festival."]},
+  {kr:"포함하다",rom:"pohamhada",es:"incluir",tag:"verbos",lvl:3,ex:["세금이 포함돼요.","Incluye impuestos."]},
+  {kr:"구분하다",rom:"gubunhada",es:"distinguir / dividir",tag:"verbos",lvl:3,ex:["색으로 구분해요.","Distingo por color."]},
+  {kr:"정리하다",rom:"jeongnihada",es:"ordenar / organizar",tag:"verbos",lvl:3,ex:["방을 정리해요.","Ordeno el cuarto."]},
+  {kr:"강조하다",rom:"gangjohada",es:"enfatizar / recalcar",tag:"verbos",lvl:3,ex:["안전을 강조해요.","Recalco la seguridad."]},
+  {kr:"주의하다",rom:"juuihada",es:"prestar atención / tener cuidado",tag:"verbos",lvl:3,ex:["차를 주의하세요.","Cuidado con los coches."]},
+  {kr:"집중하다",rom:"jipjunghada",es:"concentrarse",tag:"verbos",lvl:3,ex:["공부에 집중해요.","Me concentro en estudiar."]},
+  {kr:"도전하다",rom:"dojeonhada",es:"desafiar / intentar",tag:"verbos",lvl:3,ex:["새 일에 도전해요.","Me lanzo a algo nuevo."]},
+  {kr:"극복하다",rom:"geukbokada",es:"superar (dificultad)",tag:"verbos",lvl:3,ex:["어려움을 극복해요.","Supero las dificultades."]},
+  {kr:"해결하다",rom:"haegyeolhada",es:"resolver",tag:"verbos",lvl:3,ex:["문제를 해결해요.","Resuelvo el problema."]},
+  {kr:"예상하다",rom:"yesanghada",es:"prever / esperar",tag:"verbos",lvl:3,ex:["결과를 예상해요.","Preveo el resultado."]},
+  {kr:"상상하다",rom:"sangsanghada",es:"imaginar",tag:"verbos",lvl:3,ex:["미래를 상상해요.","Imagino el futuro."]},
+  {kr:"나타나다",rom:"natanada",es:"aparecer",tag:"verbos",lvl:3,ex:["갑자기 나타났어요.","Apareció de repente."]},
+  {kr:"사라지다",rom:"sarajida",es:"desaparecer",tag:"verbos",lvl:3,ex:["연기가 사라져요.","El humo desaparece."]},
+  {kr:"유지하다",rom:"yujihada",es:"mantener",tag:"verbos",lvl:3,ex:["건강을 유지해요.","Mantengo la salud."]},
+  {kr:"저장하다",rom:"jeojanghada",es:"guardar / almacenar",tag:"verbos",lvl:3,ex:["파일을 저장해요.","Guardo el archivo."]},
+  {kr:"연결하다",rom:"yeongyeolhada",es:"conectar",tag:"verbos",lvl:3,ex:["인터넷에 연결해요.","Me conecto a internet."]},
+  {kr:"부드럽다",rom:"budeureopda",es:"ser suave",tag:"adjetivos",lvl:3,ex:["천이 부드러워요.","La tela es suave."]},
+  {kr:"딱딱하다",rom:"ttakttakada",es:"ser duro / rígido",tag:"adjetivos",lvl:3,ex:["빵이 딱딱해요.","El pan está duro."]},
+  {kr:"풍부하다",rom:"pungbuhada",es:"ser abundante",tag:"adjetivos",lvl:3,ex:["경험이 풍부해요.","Tiene mucha experiencia."]},
+  {kr:"흔하다",rom:"heunhada",es:"ser común / frecuente",tag:"adjetivos",lvl:3,ex:["흔한 이름이에요.","Es un nombre común."]},
+  {kr:"드물다",rom:"deumulda",es:"ser raro / escaso",tag:"adjetivos",lvl:3,ex:["드문 경우예요.","Es un caso raro."]},
+  {kr:"독특하다",rom:"dokteukada",es:"ser singular / único",tag:"adjetivos",lvl:3,ex:["맛이 독특해요.","El sabor es singular."]},
+  {kr:"평범하다",rom:"pyeongbeomhada",es:"ser ordinario / corriente",tag:"adjetivos",lvl:3,ex:["평범한 하루예요.","Es un día corriente."]},
+  {kr:"적절하다",rom:"jeokjeolhada",es:"ser apropiado",tag:"adjetivos",lvl:3,ex:["적절한 방법이에요.","Es un método apropiado."]},
+  {kr:"정직하다",rom:"jeongjikada",es:"ser honesto",tag:"adjetivos",lvl:3,ex:["정직한 사람이에요.","Es una persona honesta."]},
+  {kr:"성실하다",rom:"seongsilhada",es:"ser diligente / responsable",tag:"adjetivos",lvl:3,ex:["성실하게 일해요.","Trabaja con seriedad."]},
+  {kr:"부지런하다",rom:"bujireonhada",es:"ser trabajador / aplicado",tag:"adjetivos",lvl:3,ex:["부지런한 학생이에요.","Es un alumno aplicado."]},
+  {kr:"게으르다",rom:"geeureuda",es:"ser perezoso",tag:"adjetivos",lvl:3,ex:["게으르면 안 돼요.","No hay que ser perezoso."]},
+
+  /* ===== OFICIAL · batch 2 · 1급 ===== */
+  {kr:"반",rom:"ban",es:"mitad / clase (grupo)",tag:"básico",lvl:1,ex:["반으로 나눠요.","Lo divido por la mitad."]},
+  {kr:"가운데",rom:"gaunde",es:"en medio / centro",tag:"dirección",lvl:1,ex:["가운데에 앉아요.","Me siento en el centro."]},
+  {kr:"사이",rom:"sai",es:"entre / relación",tag:"dirección",lvl:1,ex:["둘 사이에 있어요.","Está entre los dos."]},
+  {kr:"끝",rom:"kkeut",es:"fin / final",tag:"abstracto",lvl:1,ex:["끝까지 해요.","Lo hago hasta el final."]},
+  {kr:"종류",rom:"jongnyu",es:"tipo / clase",tag:"abstracto",lvl:1,ex:["종류가 많아요.","Hay muchos tipos."]},
+  {kr:"모양",rom:"moyang",es:"forma",tag:"abstracto",lvl:1,ex:["모양이 예뻐요.","La forma es bonita."]},
+  {kr:"색깔",rom:"saekkkal",es:"color",tag:"abstracto",lvl:1,ex:["무슨 색깔이에요?","¿De qué color es?"]},
+  {kr:"크기",rom:"keugi",es:"tamaño",tag:"abstracto",lvl:1,ex:["크기가 달라요.","El tamaño es distinto."]},
+  {kr:"키",rom:"ki",es:"estatura",tag:"cuerpo",lvl:1,ex:["키가 커요.","Es alto."]},
+  {kr:"전부",rom:"jeonbu",es:"todo / en total",tag:"básico",lvl:1,ex:["전부 얼마예요?","¿Cuánto es en total?"]},
+  {kr:"모두",rom:"modu",es:"todos",tag:"básico",lvl:1,ex:["모두 왔어요.","Vinieron todos."]},
+  {kr:"매우",rom:"maeu",es:"muy",tag:"adverbios",lvl:1,ex:["매우 좋아요.","Es muy bueno."]},
+  {kr:"아마",rom:"ama",es:"quizás / probablemente",tag:"adverbios",lvl:1,ex:["아마 올 거예요.","Quizás venga."]},
+  {kr:"물론",rom:"mullon",es:"por supuesto",tag:"adverbios",lvl:1,ex:["물론이에요.","Por supuesto."]},
+  {kr:"그냥",rom:"geunyang",es:"simplemente / nada más",tag:"adverbios",lvl:1,ex:["그냥 왔어요.","Vine sin más."]},
+  {kr:"갑자기",rom:"gapjagi",es:"de repente",tag:"adverbios",lvl:1,ex:["갑자기 비가 와요.","De repente llueve."]},
+  {kr:"거의",rom:"geoui",es:"casi",tag:"adverbios",lvl:1,ex:["거의 다 했어요.","Casi lo termino."]},
+  {kr:"특히",rom:"teukhi",es:"especialmente",tag:"adverbios",lvl:1,ex:["특히 김치를 좋아해요.","Me gusta especialmente el kimchi."]},
+  {kr:"점점",rom:"jeomjeom",es:"cada vez más",tag:"adverbios",lvl:1,ex:["점점 추워져요.","Cada vez hace más frío."]},
+  {kr:"직접",rom:"jikjeop",es:"directamente / en persona",tag:"adverbios",lvl:1,ex:["직접 만들었어요.","Lo hice yo mismo."]},
+  {kr:"제발",rom:"jebal",es:"por favor (súplica)",tag:"adverbios",lvl:1,ex:["제발 도와주세요.","Por favor, ayúdame."]},
+  {kr:"혹시",rom:"hoksi",es:"por casualidad / acaso",tag:"adverbios",lvl:1,ex:["혹시 시간 있어요?","¿Acaso tienes tiempo?"]},
+  {kr:"서로",rom:"seoro",es:"mutuamente / el uno al otro",tag:"adverbios",lvl:1,ex:["서로 도와요.","Nos ayudamos."]},
+  {kr:"입구",rom:"ipgu",es:"entrada",tag:"lugares",lvl:1,ex:["입구에서 만나요.","Nos vemos en la entrada."]},
+  {kr:"출구",rom:"chulgu",es:"salida",tag:"lugares",lvl:1,ex:["출구가 어디예요?","¿Dónde está la salida?"]},
+  {kr:"포도",rom:"podo",es:"uva",tag:"comida",lvl:1,ex:["포도가 달아요.","Las uvas son dulces."]},
+  {kr:"딸기",rom:"ttalgi",es:"fresa",tag:"comida",lvl:1,ex:["딸기를 좋아해요.","Me gustan las fresas."]},
+  {kr:"감자",rom:"gamja",es:"papa / patata",tag:"comida",lvl:1,ex:["감자를 삶아요.","Hiervo papas."]},
+  {kr:"주스",rom:"juseu",es:"jugo",tag:"comida",lvl:1,ex:["주스를 마셔요.","Bebo jugo."]},
+  {kr:"과자",rom:"gwaja",es:"galletas / snack",tag:"comida",lvl:1,ex:["과자를 먹어요.","Como galletas."]},
+  {kr:"사탕",rom:"satang",es:"caramelo",tag:"comida",lvl:1,ex:["사탕을 줘요.","Doy un caramelo."]},
+  {kr:"노래",rom:"norae",es:"canción",tag:"actividades",lvl:1,ex:["노래를 불러요.","Canto una canción."]},
+  {kr:"그림",rom:"geurim",es:"dibujo / cuadro",tag:"actividades",lvl:1,ex:["그림을 그려요.","Hago un dibujo."]},
+  {kr:"소리",rom:"sori",es:"sonido / voz",tag:"abstracto",lvl:1,ex:["소리가 커요.","El sonido es fuerte."]},
+
+  /* ===== OFICIAL · batch 2 · 2급 ===== */
+  {kr:"대화",rom:"daehwa",es:"conversación",tag:"abstracto",lvl:2,ex:["대화를 나눠요.","Conversamos."]},
+  {kr:"목소리",rom:"moksori",es:"voz",tag:"abstracto",lvl:2,ex:["목소리가 좋아요.","Tiene buena voz."]},
+  {kr:"단어",rom:"daneo",es:"palabra (vocablo)",tag:"abstracto",lvl:2,ex:["단어를 외워요.","Memorizo palabras."]},
+  {kr:"문장",rom:"munjang",es:"oración / frase",tag:"abstracto",lvl:2,ex:["문장을 만들어요.","Hago una oración."]},
+  {kr:"글자",rom:"geulja",es:"letra / carácter",tag:"abstracto",lvl:2,ex:["글자가 작아요.","Las letras son pequeñas."]},
+  {kr:"숫자",rom:"sutja",es:"número (cifra)",tag:"abstracto",lvl:2,ex:["숫자를 세요.","Cuento los números."]},
+  {kr:"제목",rom:"jemok",es:"título",tag:"abstracto",lvl:2,ex:["제목이 뭐예요?","¿Cuál es el título?"]},
+  {kr:"경우",rom:"gyeongu",es:"caso / situación",tag:"abstracto",lvl:2,ex:["그런 경우도 있어요.","También hay casos así."]},
+  {kr:"부분",rom:"bubun",es:"parte",tag:"abstracto",lvl:2,ex:["이 부분이 어려워요.","Esta parte es difícil."]},
+  {kr:"전체",rom:"jeonche",es:"el todo / conjunto",tag:"abstracto",lvl:2,ex:["전체를 봐요.","Veo el conjunto."]},
+  {kr:"발음",rom:"bareum",es:"pronunciación",tag:"abstracto",lvl:2,ex:["발음이 좋아요.","Tiene buena pronunciación."]},
+  {kr:"문법",rom:"munbeop",es:"gramática",tag:"abstracto",lvl:2,ex:["문법이 어려워요.","La gramática es difícil."]},
+  {kr:"복습",rom:"bokseup",es:"repaso",tag:"abstracto",lvl:2,ex:["복습을 해요.","Hago un repaso."]},
+  {kr:"점수",rom:"jeomsu",es:"puntuación / nota",tag:"abstracto",lvl:2,ex:["점수가 높아요.","La nota es alta."]},
+  {kr:"합격",rom:"hapgyeok",es:"aprobado (examen)",tag:"abstracto",lvl:2,ex:["시험에 합격했어요.","Aprobé el examen."]},
+  {kr:"졸업",rom:"joreop",es:"graduación",tag:"abstracto",lvl:2,ex:["대학을 졸업해요.","Me gradúo de la universidad."]},
+  {kr:"입학",rom:"ipak",es:"ingreso (escolar)",tag:"abstracto",lvl:2,ex:["학교에 입학해요.","Ingreso a la escuela."]},
+  {kr:"지각",rom:"jigak",es:"llegar tarde / tardanza",tag:"abstracto",lvl:2,ex:["지각을 했어요.","Llegué tarde."]},
+  {kr:"화면",rom:"hwamyeon",es:"pantalla",tag:"objetos",lvl:2,ex:["화면이 커요.","La pantalla es grande."]},
+  {kr:"프로그램",rom:"program",es:"programa",tag:"objetos",lvl:2,ex:["프로그램을 켜요.","Abro el programa."]},
+  {kr:"문자",rom:"munja",es:"mensaje (texto)",tag:"objetos",lvl:2,ex:["문자를 보내요.","Mando un mensaje."]},
+  {kr:"연락",rom:"yeollak",es:"contacto / comunicación",tag:"abstracto",lvl:2,ex:["연락 주세요.","Mantén el contacto."]},
+  {kr:"기름",rom:"gireum",es:"aceite",tag:"comida",lvl:2,ex:["기름에 튀겨요.","Frío en aceite."]},
+  {kr:"쌀",rom:"ssal",es:"arroz (crudo)",tag:"comida",lvl:2,ex:["쌀을 씻어요.","Lavo el arroz."]},
+  {kr:"콩",rom:"kong",es:"frijol / soja",tag:"comida",lvl:2,ex:["콩을 삶아요.","Hiervo frijoles."]},
+  {kr:"양파",rom:"yangpa",es:"cebolla",tag:"comida",lvl:2,ex:["양파를 썰어요.","Corto cebolla."]},
+  {kr:"당근",rom:"danggeun",es:"zanahoria",tag:"comida",lvl:2,ex:["당근을 좋아해요.","Me gusta la zanahoria."]},
+  {kr:"맥주",rom:"maekju",es:"cerveza",tag:"comida",lvl:2,ex:["맥주를 마셔요.","Bebo cerveza."]},
+  {kr:"권",rom:"gwon",es:"tomo (contador de libros)",tag:"contadores",lvl:2,ex:["책 두 권","dos libros"]},
+  {kr:"장",rom:"jang",es:"hoja (contador)",tag:"contadores",lvl:2,ex:["종이 한 장","una hoja de papel"]},
+  {kr:"마리",rom:"mari",es:"contador de animales",tag:"contadores",lvl:2,ex:["개 두 마리","dos perros"]},
+  {kr:"대",rom:"dae",es:"contador de máquinas",tag:"contadores",lvl:2,ex:["차 한 대","un coche"]},
+  {kr:"잔",rom:"jan",es:"copa / vaso (contador)",tag:"contadores",lvl:2,ex:["커피 한 잔","una taza de café"]},
+  {kr:"누르다",rom:"nureuda",es:"presionar / pulsar",tag:"verbos",lvl:2,ex:["버튼을 눌러요.","Pulso el botón."]},
+  {kr:"던지다",rom:"deonjida",es:"lanzar / tirar",tag:"verbos",lvl:2,ex:["공을 던져요.","Lanzo la pelota."]},
+  {kr:"옮기다",rom:"omgida",es:"mover / trasladar",tag:"verbos",lvl:2,ex:["짐을 옮겨요.","Traslado el equipaje."]},
+  {kr:"닦다",rom:"dakda",es:"limpiar (frotar) / cepillar",tag:"verbos",lvl:2,ex:["이를 닦아요.","Me cepillo los dientes."]},
+  {kr:"자르다",rom:"jareuda",es:"cortar",tag:"verbos",lvl:2,ex:["종이를 잘라요.","Corto papel."]},
+  {kr:"붙이다",rom:"buchida",es:"pegar / adherir",tag:"verbos",lvl:2,ex:["우표를 붙여요.","Pego un sello."]},
+  {kr:"풀다",rom:"pulda",es:"desatar / resolver",tag:"verbos",lvl:2,ex:["문제를 풀어요.","Resuelvo el problema."]},
+  {kr:"끓이다",rom:"kkeurida",es:"hervir / cocinar (líquido)",tag:"verbos",lvl:2,ex:["물을 끓여요.","Hiervo agua."]},
+  {kr:"굽다",rom:"gupda",es:"asar / hornear",tag:"verbos",lvl:2,ex:["고기를 구워요.","Aso carne."]},
+  {kr:"걸다",rom:"geolda",es:"colgar / hacer (llamada)",tag:"verbos",lvl:2,ex:["전화를 걸어요.","Hago una llamada."]},
+  {kr:"두껍다",rom:"dukkeopda",es:"ser grueso",tag:"adjetivos",lvl:2,ex:["책이 두꺼워요.","El libro es grueso."]},
+  {kr:"얇다",rom:"yalda",es:"ser fino / delgado",tag:"adjetivos",lvl:2,ex:["옷이 얇아요.","La ropa es fina."]},
+  {kr:"깊다",rom:"gipda",es:"ser profundo",tag:"adjetivos",lvl:2,ex:["물이 깊어요.","El agua es profunda."]},
+  {kr:"둥글다",rom:"dunggeulda",es:"ser redondo",tag:"adjetivos",lvl:2,ex:["공이 둥글어요.","La pelota es redonda."]},
+  {kr:"기쁘다",rom:"gippeuda",es:"estar contento / alegre",tag:"adjetivos",lvl:2,ex:["정말 기뻐요.","Estoy muy contento."]},
+  {kr:"슬프다",rom:"seulpeuda",es:"estar triste",tag:"adjetivos",lvl:2,ex:["영화가 슬퍼요.","La película es triste."]},
+  {kr:"외롭다",rom:"oeropda",es:"sentirse solo",tag:"adjetivos",lvl:2,ex:["혼자라 외로워요.","Me siento solo."]},
+  {kr:"신나다",rom:"sinnada",es:"estar animado / emocionado",tag:"adjetivos",lvl:2,ex:["여행이 신나요.","El viaje es emocionante."]},
+  {kr:"지루하다",rom:"jiruhada",es:"ser aburrido / tedioso",tag:"adjetivos",lvl:2,ex:["수업이 지루해요.","La clase es aburrida."]},
+  {kr:"부끄럽다",rom:"bukkeureopda",es:"tener vergüenza",tag:"adjetivos",lvl:2,ex:["부끄러워요.","Me da vergüenza."]},
+  {kr:"부럽다",rom:"bureopda",es:"tener envidia / envidiar",tag:"adjetivos",lvl:2,ex:["정말 부러워요.","Te envidio de verdad."]},
+
+  /* ===== OFICIAL · batch 2 · 3급 ===== */
+  {kr:"감동",rom:"gamdong",es:"emoción / conmoción",tag:"sentimientos",lvl:3,ex:["감동을 받았어요.","Me conmoví."]},
+  {kr:"인기",rom:"ingi",es:"popularidad",tag:"abstracto",lvl:3,ex:["인기가 많아요.","Es muy popular."]},
+  {kr:"느낌",rom:"neukkim",es:"sensación / impresión",tag:"sentimientos",lvl:3,ex:["좋은 느낌이에요.","Es buena sensación."]},
+  {kr:"정신",rom:"jeongsin",es:"espíritu / mente",tag:"abstracto",lvl:3,ex:["정신이 없어요.","Estoy aturdido."]},
+  {kr:"생명",rom:"saengmyeong",es:"vida (biológica)",tag:"abstracto",lvl:3,ex:["생명을 구해요.","Salvo una vida."]},
+  {kr:"행운",rom:"haengun",es:"suerte (buena)",tag:"abstracto",lvl:3,ex:["행운을 빌어요.","Te deseo suerte."]},
+  {kr:"자세",rom:"jase",es:"postura / actitud",tag:"abstracto",lvl:3,ex:["자세가 바르요.","Tiene buena postura."]},
+  {kr:"원칙",rom:"wonchik",es:"principio (norma)",tag:"abstracto",lvl:3,ex:["원칙을 지켜요.","Sigo los principios."]},
+  {kr:"이론",rom:"iron",es:"teoría",tag:"abstracto",lvl:3,ex:["이론과 실제","teoría y práctica"]},
+  {kr:"실제",rom:"silje",es:"lo real / en la práctica",tag:"abstracto",lvl:3,ex:["실제로 어때요?","¿Cómo es en la práctica?"]},
+  {kr:"실험",rom:"silheom",es:"experimento",tag:"abstracto",lvl:3,ex:["실험을 해요.","Hago un experimento."]},
+  {kr:"조사",rom:"josa",es:"investigación / encuesta",tag:"abstracto",lvl:3,ex:["조사 결과가 나왔어요.","Salió el resultado de la encuesta."]},
+  {kr:"증거",rom:"jeunggeo",es:"prueba / evidencia",tag:"abstracto",lvl:3,ex:["증거가 있어요.","Hay pruebas."]},
+  {kr:"상식",rom:"sangsik",es:"sentido común / cultura general",tag:"abstracto",lvl:3,ex:["상식이 풍부해요.","Tiene mucha cultura general."]},
+  {kr:"분야",rom:"bunya",es:"campo / ámbito",tag:"abstracto",lvl:3,ex:["전문 분야예요.","Es su campo de especialidad."]},
+  {kr:"전문가",rom:"jeonmunga",es:"experto / especialista",tag:"personas",lvl:3,ex:["전문가에게 물어요.","Le pregunto a un experto."]},
+  {kr:"작가",rom:"jakga",es:"escritor / autor",tag:"personas",lvl:3,ex:["유명한 작가예요.","Es un autor famoso."]},
+  {kr:"대통령",rom:"daetongnyeong",es:"presidente (de un país)",tag:"sociedad",lvl:3,ex:["대통령을 뽑아요.","Elegimos presidente."]},
+  {kr:"회사원",rom:"hoesawon",es:"oficinista / empleado",tag:"personas",lvl:3,ex:["저는 회사원이에요.","Soy oficinista."]},
+  {kr:"공무원",rom:"gongmuwon",es:"funcionario público",tag:"personas",lvl:3,ex:["공무원이 되고 싶어요.","Quiero ser funcionario."]},
+  {kr:"주부",rom:"jubu",es:"ama de casa",tag:"personas",lvl:3,ex:["주부가 바빠요.","El ama de casa está ocupada."]},
+  {kr:"군인",rom:"gunin",es:"militar / soldado",tag:"personas",lvl:3,ex:["군인이 많아요.","Hay muchos soldados."]},
+  {kr:"경찰서",rom:"gyeongchalseo",es:"comisaría",tag:"lugares",lvl:3,ex:["경찰서에 가요.","Voy a la comisaría."]},
+  {kr:"진행하다",rom:"jinhaenghada",es:"llevar a cabo / proceder",tag:"verbos",lvl:3,ex:["회의를 진행해요.","Llevo la reunión."]},
+  {kr:"참가하다",rom:"chamgahada",es:"participar",tag:"verbos",lvl:3,ex:["대회에 참가해요.","Participo en el torneo."]},
+  {kr:"참석하다",rom:"chamseokada",es:"asistir (a un acto)",tag:"verbos",lvl:3,ex:["회의에 참석해요.","Asisto a la reunión."]},
+  {kr:"신청하다",rom:"sincheonghada",es:"solicitar / inscribirse",tag:"verbos",lvl:3,ex:["수업을 신청해요.","Me inscribo a la clase."]},
+  {kr:"지원하다",rom:"jiwonhada",es:"apoyar / postular",tag:"verbos",lvl:3,ex:["회사에 지원해요.","Postulo a la empresa."]},
+  {kr:"추천하다",rom:"chucheonhada",es:"recomendar",tag:"verbos",lvl:3,ex:["책을 추천해요.","Recomiendo un libro."]},
+  {kr:"요청하다",rom:"yocheonghada",es:"pedir / solicitar",tag:"verbos",lvl:3,ex:["도움을 요청해요.","Pido ayuda."]},
+  {kr:"요구하다",rom:"yoguhada",es:"exigir / requerir",tag:"verbos",lvl:3,ex:["설명을 요구해요.","Exijo una explicación."]},
+  {kr:"금지하다",rom:"geumjihada",es:"prohibir",tag:"verbos",lvl:3,ex:["흡연을 금지해요.","Se prohíbe fumar."]},
+  {kr:"방해하다",rom:"banghaehada",es:"estorbar / molestar",tag:"verbos",lvl:3,ex:["공부를 방해해요.","Me estorba el estudio."]},
+  {kr:"반대하다",rom:"bandaehada",es:"oponerse",tag:"verbos",lvl:3,ex:["의견에 반대해요.","Me opongo a la idea."]},
+  {kr:"찬성하다",rom:"chanseonghada",es:"estar a favor",tag:"verbos",lvl:3,ex:["계획에 찬성해요.","Estoy a favor del plan."]},
+  {kr:"동의하다",rom:"donguihada",es:"estar de acuerdo",tag:"verbos",lvl:3,ex:["저도 동의해요.","Yo también estoy de acuerdo."]},
+  {kr:"인정하다",rom:"injeonghada",es:"reconocer / admitir",tag:"verbos",lvl:3,ex:["잘못을 인정해요.","Admito el error."]},
+  {kr:"의심하다",rom:"uisimhada",es:"dudar / sospechar",tag:"verbos",lvl:3,ex:["거짓말을 의심해요.","Sospecho una mentira."]},
+  {kr:"확인하다",rom:"hwaginhada",es:"confirmar / verificar",tag:"verbos",lvl:3,ex:["날짜를 확인해요.","Confirmo la fecha."]},
+  {kr:"관리하다",rom:"gwallihada",es:"gestionar / administrar",tag:"verbos",lvl:3,ex:["시간을 관리해요.","Administro mi tiempo."]},
+  {kr:"운영하다",rom:"unyeonghada",es:"operar / dirigir",tag:"verbos",lvl:3,ex:["가게를 운영해요.","Dirijo una tienda."]},
+  {kr:"맡다",rom:"matda",es:"encargarse / oler",tag:"verbos",lvl:3,ex:["일을 맡아요.","Me encargo del trabajo."]},
+  {kr:"반복하다",rom:"banbokada",es:"repetir",tag:"verbos",lvl:3,ex:["같은 말을 반복해요.","Repite lo mismo."]},
+  {kr:"거대하다",rom:"geodaehada",es:"ser enorme",tag:"adjetivos",lvl:3,ex:["거대한 건물이에요.","Es un edificio enorme."]},
+  {kr:"명확하다",rom:"myeonghwakada",es:"ser claro / preciso",tag:"adjetivos",lvl:3,ex:["설명이 명확해요.","La explicación es clara."]},
+  {kr:"자연스럽다",rom:"jayeonseureopda",es:"ser natural",tag:"adjetivos",lvl:3,ex:["발음이 자연스러워요.","La pronunciación es natural."]},
+  {kr:"어색하다",rom:"eosaekada",es:"ser incómodo / forzado",tag:"adjetivos",lvl:3,ex:["분위기가 어색해요.","El ambiente es incómodo."]},
+  {kr:"익숙하다",rom:"iksukada",es:"estar acostumbrado / familiarizado",tag:"adjetivos",lvl:3,ex:["일에 익숙해요.","Estoy acostumbrado al trabajo."]},
+  {kr:"낯설다",rom:"natseolda",es:"ser desconocido / extraño",tag:"adjetivos",lvl:3,ex:["거리가 낯설어요.","La calle me resulta extraña."]},
+  {kr:"용감하다",rom:"yonggamhada",es:"ser valiente",tag:"adjetivos",lvl:3,ex:["용감한 사람이에요.","Es una persona valiente."]},
+  {kr:"지혜롭다",rom:"jihyeropda",es:"ser sabio",tag:"adjetivos",lvl:3,ex:["지혜로운 결정이에요.","Es una decisión sabia."]},
+
+  /* ===== OFICIAL · batch 3 · 1급 ===== */
+  {kr:"그리고",rom:"geurigo",es:"y / además",tag:"adverbios",lvl:1,ex:["밥 그리고 국","arroz y sopa"]},
+  {kr:"그래서",rom:"geuraeseo",es:"por eso / así que",tag:"adverbios",lvl:1,ex:["아파서 그래서 쉬어요.","Estoy enfermo, por eso descanso."]},
+  {kr:"하지만",rom:"hajiman",es:"pero",tag:"adverbios",lvl:1,ex:["좋아요. 하지만 비싸요.","Está bien, pero es caro."]},
+  {kr:"그런데",rom:"geureonde",es:"pero / por cierto",tag:"adverbios",lvl:1,ex:["그런데 어디 가요?","Por cierto, ¿a dónde vas?"]},
+  {kr:"그러면",rom:"geureomyeon",es:"entonces",tag:"adverbios",lvl:1,ex:["그러면 내일 만나요.","Entonces nos vemos mañana."]},
+  {kr:"또",rom:"tto",es:"otra vez / además",tag:"adverbios",lvl:1,ex:["또 만나요.","Nos vemos otra vez."]},
+  {kr:"진짜",rom:"jinjja",es:"de verdad / en serio",tag:"adverbios",lvl:1,ex:["진짜 맛있어요.","Está de verdad rico."]},
+  {kr:"곧",rom:"got",es:"pronto",tag:"adverbios",lvl:1,ex:["곧 도착해요.","Llego pronto."]},
+  {kr:"이미",rom:"imi",es:"ya",tag:"adverbios",lvl:1,ex:["이미 끝났어요.","Ya terminó."]},
+  {kr:"어서",rom:"eoseo",es:"rápido / adelante (cortés)",tag:"adverbios",lvl:1,ex:["어서 오세요.","Bienvenido / Pase."]},
+  {kr:"맛",rom:"mat",es:"sabor",tag:"abstracto",lvl:1,ex:["맛이 좋아요.","Tiene buen sabor."]},
+  {kr:"냄새",rom:"naemsae",es:"olor",tag:"abstracto",lvl:1,ex:["냄새가 나요.","Huele (hay olor)."]},
+  {kr:"빛",rom:"bit",es:"luz",tag:"naturaleza",lvl:1,ex:["빛이 밝아요.","La luz es brillante."]},
+  {kr:"줄",rom:"jul",es:"fila / cuerda",tag:"objetos",lvl:1,ex:["줄을 서요.","Hago fila."]},
+  {kr:"날",rom:"nal",es:"día",tag:"tiempo",lvl:1,ex:["더운 날이에요.","Es un día caluroso."]},
+  {kr:"해",rom:"hae",es:"sol / año",tag:"naturaleza",lvl:1,ex:["해가 떠요.","Sale el sol."]},
+  {kr:"새벽",rom:"saebyeok",es:"madrugada",tag:"tiempo",lvl:1,ex:["새벽에 일어나요.","Me levanto de madrugada."]},
+  {kr:"어깨",rom:"eokkae",es:"hombro",tag:"cuerpo",lvl:1,ex:["어깨가 아파요.","Me duele el hombro."]},
+  {kr:"가슴",rom:"gaseum",es:"pecho",tag:"cuerpo",lvl:1,ex:["가슴이 답답해요.","Siento opresión en el pecho."]},
+  {kr:"등",rom:"deung",es:"espalda",tag:"cuerpo",lvl:1,ex:["등이 아파요.","Me duele la espalda."]},
+  {kr:"허리",rom:"heori",es:"cintura",tag:"cuerpo",lvl:1,ex:["허리가 아파요.","Me duele la cintura."]},
+  {kr:"무릎",rom:"mureup",es:"rodilla",tag:"cuerpo",lvl:1,ex:["무릎을 다쳤어요.","Me lastimé la rodilla."]},
+  {kr:"손가락",rom:"songarak",es:"dedo (de la mano)",tag:"cuerpo",lvl:1,ex:["손가락이 길어요.","Tiene dedos largos."]},
+  {kr:"피",rom:"pi",es:"sangre",tag:"cuerpo",lvl:1,ex:["피가 나요.","Está sangrando."]},
+  {kr:"빨래",rom:"ppallae",es:"colada / lavar la ropa",tag:"actividades",lvl:1,ex:["빨래를 해요.","Lavo la ropa."]},
+  {kr:"버리다",rom:"beorida",es:"botar / tirar",tag:"verbos",lvl:1,ex:["쓰레기를 버려요.","Tiro la basura."]},
+  {kr:"세다",rom:"seda",es:"contar (números)",tag:"verbos",lvl:1,ex:["돈을 세요.","Cuento el dinero."]},
+  {kr:"그리다",rom:"geurida",es:"dibujar",tag:"verbos",lvl:1,ex:["그림을 그려요.","Dibujo."]},
+  {kr:"지우다",rom:"jiuda",es:"borrar",tag:"verbos",lvl:1,ex:["칠판을 지워요.","Borro la pizarra."]},
+  {kr:"들어오다",rom:"deureooda",es:"entrar (venir adentro)",tag:"verbos",lvl:1,ex:["들어오세요.","Pase / Entre."]},
+  {kr:"나오다",rom:"naoda",es:"salir (venir afuera)",tag:"verbos",lvl:1,ex:["밖으로 나와요.","Sal afuera."]},
+  {kr:"맑다",rom:"makda",es:"estar despejado / claro",tag:"adjetivos",lvl:1,ex:["하늘이 맑아요.","El cielo está despejado."]},
+  {kr:"흐리다",rom:"heurida",es:"estar nublado",tag:"adjetivos",lvl:1,ex:["날씨가 흐려요.","Está nublado."]},
+
+  /* ===== OFICIAL · batch 3 · 2급 ===== */
+  {kr:"그러나",rom:"geureona",es:"pero / sin embargo",tag:"adverbios",lvl:2,ex:["노력했어요. 그러나 실패했어요.","Me esforcé; sin embargo, fallé."]},
+  {kr:"그래도",rom:"geuraedo",es:"aun así",tag:"adverbios",lvl:2,ex:["그래도 괜찮아요.","Aun así está bien."]},
+  {kr:"결국",rom:"gyeolguk",es:"al final / en conclusión",tag:"adverbios",lvl:2,ex:["결국 성공했어요.","Al final lo logré."]},
+  {kr:"역시",rom:"yeoksi",es:"como esperaba / también",tag:"adverbios",lvl:2,ex:["역시 맛있어요.","Como esperaba, está rico."]},
+  {kr:"대부분",rom:"daebubun",es:"la mayoría",tag:"adverbios",lvl:2,ex:["대부분 학생이에요.","La mayoría son estudiantes."]},
+  {kr:"자꾸",rom:"jakku",es:"una y otra vez",tag:"adverbios",lvl:2,ex:["자꾸 잊어버려요.","Lo olvido una y otra vez."]},
+  {kr:"계속",rom:"gyesok",es:"continuamente / sin parar",tag:"adverbios",lvl:2,ex:["계속 비가 와요.","Llueve sin parar."]},
+  {kr:"제대로",rom:"jedaero",es:"como es debido",tag:"adverbios",lvl:2,ex:["제대로 해요.","Hazlo bien."]},
+  {kr:"스스로",rom:"seuseuro",es:"por sí mismo",tag:"adverbios",lvl:2,ex:["스스로 공부해요.","Estudia por sí mismo."]},
+  {kr:"일부러",rom:"ilbureo",es:"a propósito",tag:"adverbios",lvl:2,ex:["일부러 그랬어요.","Lo hice a propósito."]},
+  {kr:"금방",rom:"geumbang",es:"enseguida / hace un momento",tag:"adverbios",lvl:2,ex:["금방 올게요.","Vuelvo enseguida."]},
+  {kr:"방금",rom:"banggeum",es:"hace un momento",tag:"adverbios",lvl:2,ex:["방금 도착했어요.","Acabo de llegar."]},
+  {kr:"드디어",rom:"deudieo",es:"por fin",tag:"adverbios",lvl:2,ex:["드디어 끝났어요.","Por fin terminó."]},
+  {kr:"반대",rom:"bandae",es:"lo contrario / oposición",tag:"abstracto",lvl:2,ex:["반대 방향이에요.","Es la dirección contraria."]},
+  {kr:"무게",rom:"muge",es:"peso",tag:"abstracto",lvl:2,ex:["무게를 재요.","Mido el peso."]},
+  {kr:"기간",rom:"gigan",es:"período / plazo",tag:"tiempo",lvl:2,ex:["방학 기간이에요.","Es el período de vacaciones."]},
+  {kr:"순간",rom:"sungan",es:"instante / momento",tag:"tiempo",lvl:2,ex:["그 순간에","en ese instante"]},
+  {kr:"잠시",rom:"jamsi",es:"un instante",tag:"tiempo",lvl:2,ex:["잠시 후에 봐요.","Nos vemos en un instante."]},
+  {kr:"휴일",rom:"hyuil",es:"día festivo / de descanso",tag:"tiempo",lvl:2,ex:["휴일에 쉬어요.","Descanso en los días libres."]},
+  {kr:"우주",rom:"uju",es:"universo / espacio",tag:"naturaleza",lvl:2,ex:["우주를 연구해요.","Estudio el espacio."]},
+  {kr:"태양",rom:"taeyang",es:"sol",tag:"naturaleza",lvl:2,ex:["태양이 뜨거워요.","El sol está caliente."]},
+  {kr:"온도",rom:"ondo",es:"temperatura",tag:"naturaleza",lvl:2,ex:["온도가 높아요.","La temperatura es alta."]},
+  {kr:"피부",rom:"pibu",es:"piel",tag:"cuerpo",lvl:2,ex:["피부가 좋아요.","Tiene buena piel."]},
+  {kr:"숨",rom:"sum",es:"aliento / respiración",tag:"cuerpo",lvl:2,ex:["숨을 쉬어요.","Respiro."]},
+  {kr:"눈물",rom:"nunmul",es:"lágrima",tag:"cuerpo",lvl:2,ex:["눈물이 나요.","Me salen lágrimas."]},
+  {kr:"땀",rom:"ttam",es:"sudor",tag:"cuerpo",lvl:2,ex:["땀이 나요.","Estoy sudando."]},
+  {kr:"벽",rom:"byeok",es:"pared",tag:"objetos",lvl:2,ex:["벽에 그림을 걸어요.","Cuelgo un cuadro en la pared."]},
+  {kr:"바닥",rom:"badak",es:"suelo",tag:"objetos",lvl:2,ex:["바닥이 차가워요.","El suelo está frío."]},
+  {kr:"지붕",rom:"jibung",es:"techo / tejado",tag:"objetos",lvl:2,ex:["지붕이 빨개요.","El tejado es rojo."]},
+  {kr:"구멍",rom:"gumeong",es:"agujero",tag:"objetos",lvl:2,ex:["구멍이 났어요.","Se hizo un agujero."]},
+  {kr:"선",rom:"seon",es:"línea",tag:"abstracto",lvl:2,ex:["선을 그어요.","Trazo una línea."]},
+  {kr:"점",rom:"jeom",es:"punto / lunar",tag:"abstracto",lvl:2,ex:["점을 찍어요.","Pongo un punto."]},
+  {kr:"끌다",rom:"kkeulda",es:"tirar / arrastrar",tag:"verbos",lvl:2,ex:["가방을 끌어요.","Arrastro la maleta."]},
+  {kr:"밀다",rom:"milda",es:"empujar",tag:"verbos",lvl:2,ex:["문을 밀어요.","Empujo la puerta."]},
+  {kr:"당기다",rom:"danggida",es:"jalar / tirar (hacia sí)",tag:"verbos",lvl:2,ex:["손잡이를 당겨요.","Tiro de la manija."]},
+  {kr:"돌리다",rom:"dollida",es:"girar (algo)",tag:"verbos",lvl:2,ex:["손잡이를 돌려요.","Giro la perilla."]},
+  {kr:"돌아오다",rom:"doraoda",es:"regresar / volver",tag:"verbos",lvl:2,ex:["집에 돌아와요.","Vuelvo a casa."]},
+  {kr:"떠나다",rom:"tteonada",es:"partir / irse",tag:"verbos",lvl:2,ex:["고향을 떠나요.","Me voy de mi pueblo."]},
+  {kr:"따라가다",rom:"ttaragada",es:"seguir / acompañar",tag:"verbos",lvl:2,ex:["친구를 따라가요.","Sigo a mi amigo."]},
+  {kr:"건너다",rom:"geonneoda",es:"cruzar",tag:"verbos",lvl:2,ex:["길을 건너요.","Cruzo la calle."]},
+  {kr:"들르다",rom:"deulleuda",es:"pasar por (visitar)",tag:"verbos",lvl:2,ex:["가게에 들러요.","Paso por la tienda."]},
+  {kr:"줍다",rom:"jupda",es:"recoger (del suelo)",tag:"verbos",lvl:2,ex:["쓰레기를 주워요.","Recojo la basura."]},
+  {kr:"섞다",rom:"seokda",es:"mezclar",tag:"verbos",lvl:2,ex:["재료를 섞어요.","Mezclo los ingredientes."]},
+  {kr:"재다",rom:"jaeda",es:"medir",tag:"verbos",lvl:2,ex:["키를 재요.","Mido la estatura."]},
+  {kr:"짓다",rom:"jitda",es:"construir / hacer (casa, nombre)",tag:"verbos",lvl:2,ex:["집을 지어요.","Construyo una casa."]},
+  {kr:"세우다",rom:"seuda",es:"levantar / parar / establecer",tag:"verbos",lvl:2,ex:["차를 세워요.","Detengo el coche."]},
+  {kr:"긴장하다",rom:"ginjanghada",es:"ponerse nervioso / tensarse",tag:"verbos",lvl:2,ex:["시험 때 긴장해요.","Me pongo nervioso en el examen."]},
+  {kr:"불안하다",rom:"buranhada",es:"estar ansioso / inquieto",tag:"adjetivos",lvl:2,ex:["마음이 불안해요.","Me siento inquieto."]},
+  {kr:"신기하다",rom:"singihada",es:"ser curioso / asombroso",tag:"adjetivos",lvl:2,ex:["정말 신기해요.","Es asombroso."]},
+  {kr:"건조하다",rom:"geonjohada",es:"ser seco / árido",tag:"adjetivos",lvl:2,ex:["공기가 건조해요.","El aire está seco."]},
+  {kr:"단순하다",rom:"dansunhada",es:"ser simple",tag:"adjetivos",lvl:2,ex:["생각이 단순해요.","Su idea es simple."]},
+
+  /* ===== OFICIAL · batch 3 · 3급 ===== */
+  {kr:"그러므로",rom:"geureomeuro",es:"por lo tanto",tag:"adverbios",lvl:3,ex:["비가 온다. 그러므로 우산이 필요하다.","Llueve; por lo tanto, hace falta paraguas."]},
+  {kr:"따라서",rom:"ttaraseo",es:"por consiguiente",tag:"adverbios",lvl:3,ex:["규칙이다. 따라서 지켜야 한다.","Es la regla; por consiguiente, hay que cumplirla."]},
+  {kr:"오히려",rom:"ohiryeo",es:"más bien / al contrario",tag:"adverbios",lvl:3,ex:["오히려 더 좋아요.","Al contrario, es mejor."]},
+  {kr:"반드시",rom:"bandeusi",es:"sin falta / necesariamente",tag:"adverbios",lvl:3,ex:["반드시 와야 해요.","Tienes que venir sin falta."]},
+  {kr:"아무리",rom:"amuri",es:"por más que",tag:"adverbios",lvl:3,ex:["아무리 해도 안 돼요.","Por más que lo intento, no resulta."]},
+  {kr:"심지어",rom:"simjieo",es:"incluso / hasta",tag:"adverbios",lvl:3,ex:["심지어 그것도 몰라요.","Incluso eso no lo sabe."]},
+  {kr:"과연",rom:"gwayeon",es:"realmente / tal como se esperaba",tag:"adverbios",lvl:3,ex:["과연 사실일까요?","¿Será realmente cierto?"]},
+  {kr:"비록",rom:"birok",es:"aunque",tag:"adverbios",lvl:3,ex:["비록 어렵지만 해요.","Aunque es difícil, lo hago."]},
+  {kr:"가치관",rom:"gachigwan",es:"valores (escala de)",tag:"abstracto",lvl:3,ex:["가치관이 달라요.","Tenemos valores distintos."]},
+  {kr:"개념",rom:"gaenyeom",es:"concepto",tag:"abstracto",lvl:3,ex:["개념을 이해해요.","Entiendo el concepto."]},
+  {kr:"개성",rom:"gaeseong",es:"individualidad / personalidad propia",tag:"abstracto",lvl:3,ex:["개성이 강해요.","Tiene mucha personalidad."]},
+  {kr:"능률",rom:"neungnyul",es:"eficiencia / rendimiento",tag:"abstracto",lvl:3,ex:["능률이 올라요.","Sube el rendimiento."]},
+  {kr:"수준",rom:"sujun",es:"nivel",tag:"abstracto",lvl:3,ex:["수준이 높아요.","El nivel es alto."]},
+  {kr:"비율",rom:"biyul",es:"proporción / tasa",tag:"abstracto",lvl:3,ex:["비율이 높아요.","La proporción es alta."]},
+  {kr:"평균",rom:"pyeonggyun",es:"promedio",tag:"abstracto",lvl:3,ex:["평균을 내요.","Saco el promedio."]},
+  {kr:"순위",rom:"sunwi",es:"clasificación / ranking",tag:"abstracto",lvl:3,ex:["순위가 올라요.","Sube en el ranking."]},
+  {kr:"단계",rom:"dangye",es:"etapa / fase",tag:"abstracto",lvl:3,ex:["다음 단계예요.","Es la siguiente etapa."]},
+  {kr:"방향",rom:"banghyang",es:"dirección (rumbo)",tag:"abstracto",lvl:3,ex:["방향을 바꿔요.","Cambio de dirección."]},
+  {kr:"범위",rom:"beomwi",es:"alcance / rango",tag:"abstracto",lvl:3,ex:["시험 범위예요.","Es el temario del examen."]},
+  {kr:"공통점",rom:"gongtongjeom",es:"punto en común",tag:"abstracto",lvl:3,ex:["공통점이 많아요.","Tenemos mucho en común."]},
+  {kr:"차이점",rom:"chaijeom",es:"diferencia (punto)",tag:"abstracto",lvl:3,ex:["차이점을 찾아요.","Busco las diferencias."]},
+  {kr:"장면",rom:"jangmyeon",es:"escena",tag:"abstracto",lvl:3,ex:["감동적인 장면이에요.","Es una escena conmovedora."]},
+  {kr:"완벽하다",rom:"wanbyeokada",es:"ser perfecto",tag:"adjetivos",lvl:3,ex:["발표가 완벽해요.","La presentación es perfecta."]},
+  {kr:"가난하다",rom:"gananhada",es:"ser pobre",tag:"adjetivos",lvl:3,ex:["가난한 시절이었어요.","Eran tiempos pobres."]},
+  {kr:"화려하다",rom:"hwaryeohada",es:"ser lujoso / vistoso",tag:"adjetivos",lvl:3,ex:["옷이 화려해요.","La ropa es vistosa."]},
+  {kr:"놀랍다",rom:"nollapda",es:"ser sorprendente",tag:"adjetivos",lvl:3,ex:["놀라운 소식이에요.","Es una noticia sorprendente."]},
+  {kr:"뛰어나다",rom:"ttwieonada",es:"ser sobresaliente",tag:"adjetivos",lvl:3,ex:["실력이 뛰어나요.","Su nivel es sobresaliente."]},
+  {kr:"우수하다",rom:"usuhada",es:"ser excelente / superior",tag:"adjetivos",lvl:3,ex:["성적이 우수해요.","Tiene notas excelentes."]},
+  {kr:"심하다",rom:"simhada",es:"ser severo / excesivo",tag:"adjetivos",lvl:3,ex:["감기가 심해요.","El resfriado es fuerte."]},
+  {kr:"활발하다",rom:"hwalbalhada",es:"ser activo / dinámico",tag:"adjetivos",lvl:3,ex:["성격이 활발해요.","Tiene un carácter dinámico."]},
+  {kr:"솔직하다",rom:"soljikada",es:"ser franco / sincero",tag:"adjetivos",lvl:3,ex:["솔직하게 말해요.","Habla con franqueza."]},
+  {kr:"예민하다",rom:"yeminhada",es:"ser sensible / susceptible",tag:"adjetivos",lvl:3,ex:["예민한 성격이에요.","Es de carácter sensible."]},
+  {kr:"느긋하다",rom:"neugeutada",es:"ser tranquilo / relajado",tag:"adjetivos",lvl:3,ex:["느긋한 사람이에요.","Es una persona relajada."]},
+  {kr:"꼼꼼하다",rom:"kkomkkomhada",es:"ser meticuloso",tag:"adjetivos",lvl:3,ex:["일을 꼼꼼하게 해요.","Trabaja con meticulosidad."]},
+  {kr:"실시하다",rom:"silsihada",es:"llevar a cabo / implementar",tag:"verbos",lvl:3,ex:["조사를 실시해요.","Realizo una encuesta."]},
+  {kr:"실천하다",rom:"silcheonhada",es:"poner en práctica",tag:"verbos",lvl:3,ex:["계획을 실천해요.","Pongo en práctica el plan."]},
+  {kr:"작성하다",rom:"jakseonghada",es:"redactar / elaborar",tag:"verbos",lvl:3,ex:["서류를 작성해요.","Redacto el documento."]},
+  {kr:"제출하다",rom:"jechulhada",es:"entregar / presentar",tag:"verbos",lvl:3,ex:["보고서를 제출해요.","Entrego el informe."]},
+  {kr:"제공하다",rom:"jegonghada",es:"ofrecer / proporcionar",tag:"verbos",lvl:3,ex:["정보를 제공해요.","Proporciono información."]},
+  {kr:"제안하다",rom:"jeanhada",es:"proponer",tag:"verbos",lvl:3,ex:["방법을 제안해요.","Propongo un método."]},
+  {kr:"포함되다",rom:"pohamdoeda",es:"estar incluido",tag:"verbos",lvl:3,ex:["봉사료가 포함돼요.","La propina está incluida."]},
+  {kr:"마련하다",rom:"maryeonhada",es:"preparar / disponer",tag:"verbos",lvl:3,ex:["자리를 마련해요.","Preparo un lugar."]},
+  {kr:"발표하다",rom:"balpyohada",es:"anunciar / presentar (exponer)",tag:"verbos",lvl:3,ex:["결과를 발표해요.","Anuncio el resultado."]},
+  {kr:"평가하다",rom:"pyeonggahada",es:"evaluar",tag:"verbos",lvl:3,ex:["성과를 평가해요.","Evalúo el desempeño."]},
+  {kr:"향하다",rom:"hyanghada",es:"dirigirse hacia",tag:"verbos",lvl:3,ex:["집으로 향해요.","Me dirijo a casa."]},
+  {kr:"이끌다",rom:"ikkeulda",es:"liderar / guiar",tag:"verbos",lvl:3,ex:["팀을 이끌어요.","Lidero el equipo."]},
+
+  /* ===== OFICIAL · batch final · 1급 ===== */
+  {kr:"동네",rom:"dongne",es:"barrio / vecindario",tag:"lugares",lvl:1,ex:["우리 동네예요.","Es mi barrio."]},
+  {kr:"마을",rom:"maeul",es:"aldea / pueblo",tag:"lugares",lvl:1,ex:["작은 마을이에요.","Es un pueblo pequeño."]},
+  {kr:"고향",rom:"gohyang",es:"pueblo natal",tag:"lugares",lvl:1,ex:["고향이 그리워요.","Extraño mi tierra."]},
+  {kr:"시내",rom:"sinae",es:"centro (de la ciudad)",tag:"lugares",lvl:1,ex:["시내에 가요.","Voy al centro."]},
+  {kr:"약국",rom:"yakguk",es:"farmacia",tag:"lugares",lvl:1,ex:["약국에서 약을 사요.","Compro medicina en la farmacia."]},
+  {kr:"서점",rom:"seojeom",es:"librería",tag:"lugares",lvl:1,ex:["서점에서 책을 사요.","Compro libros en la librería."]},
+  {kr:"편의점",rom:"pyeonuijeom",es:"tienda de conveniencia",tag:"lugares",lvl:1,ex:["편의점이 가까워요.","La tienda 24h está cerca."]},
+  {kr:"백화점",rom:"baekhwajeom",es:"grandes almacenes",tag:"lugares",lvl:1,ex:["백화점에서 쇼핑해요.","Voy de compras a los almacenes."]},
+  {kr:"주차장",rom:"juchajang",es:"estacionamiento",tag:"lugares",lvl:1,ex:["주차장이 넓어요.","El estacionamiento es amplio."]},
+  {kr:"교회",rom:"gyohoe",es:"iglesia",tag:"lugares",lvl:1,ex:["일요일에 교회에 가요.","Voy a la iglesia el domingo."]},
+  {kr:"절",rom:"jeol",es:"templo (budista)",tag:"lugares",lvl:1,ex:["산에 절이 있어요.","Hay un templo en la montaña."]},
+  {kr:"새롭다",rom:"saeropda",es:"ser nuevo",tag:"adjetivos",lvl:1,ex:["새로운 친구예요.","Es un amigo nuevo."]},
+  {kr:"낡다",rom:"nakda",es:"ser viejo (objeto)",tag:"adjetivos",lvl:1,ex:["옷이 낡았어요.","La ropa está vieja."]},
+  {kr:"같다",rom:"gatda",es:"ser igual",tag:"adjetivos",lvl:1,ex:["둘이 같아요.","Los dos son iguales."]},
+  {kr:"옳다",rom:"olta",es:"ser correcto / justo",tag:"adjetivos",lvl:1,ex:["네 말이 옳아요.","Tienes razón."]},
+  {kr:"약하다",rom:"yakada",es:"ser débil",tag:"adjetivos",lvl:1,ex:["몸이 약해요.","Es de cuerpo débil."]},
+  {kr:"강하다",rom:"ganghada",es:"ser fuerte",tag:"adjetivos",lvl:1,ex:["힘이 강해요.","Tiene mucha fuerza."]},
+  {kr:"부르다",rom:"bureuda",es:"llamar / cantar",tag:"verbos",lvl:1,ex:["이름을 불러요.","Llamo por su nombre."]},
+  {kr:"대답하다",rom:"daedaphada",es:"responder / contestar",tag:"verbos",lvl:1,ex:["질문에 대답해요.","Respondo a la pregunta."]},
+  {kr:"부탁하다",rom:"butakada",es:"pedir (un favor)",tag:"verbos",lvl:1,ex:["부탁할게요.","Te pido un favor."]},
+  {kr:"사과하다",rom:"sagwahada",es:"disculparse",tag:"verbos",lvl:1,ex:["친구에게 사과해요.","Le pido disculpas a mi amigo."]},
+  {kr:"용서하다",rom:"yongseohada",es:"perdonar",tag:"verbos",lvl:1,ex:["용서해 주세요.","Perdóname."]},
+  {kr:"축하하다",rom:"chukahada",es:"felicitar",tag:"verbos",lvl:1,ex:["생일을 축하해요.","Felicito tu cumpleaños."]},
+  {kr:"얻다",rom:"eotda",es:"obtener / conseguir",tag:"verbos",lvl:1,ex:["정보를 얻어요.","Consigo información."]},
+  {kr:"잃다",rom:"ilta",es:"perder",tag:"verbos",lvl:1,ex:["지갑을 잃었어요.","Perdí la cartera."]},
+  {kr:"맞다",rom:"matda",es:"ser correcto / acertar",tag:"verbos",lvl:1,ex:["답이 맞아요.","La respuesta es correcta."]},
+  {kr:"틀리다",rom:"teullida",es:"estar equivocado",tag:"verbos",lvl:1,ex:["답이 틀렸어요.","La respuesta está mal."]},
+  {kr:"태어나다",rom:"taeeonada",es:"nacer",tag:"verbos",lvl:1,ex:["서울에서 태어났어요.","Nací en Seúl."]},
+  {kr:"자라다",rom:"jarada",es:"crecer / criarse",tag:"verbos",lvl:1,ex:["시골에서 자랐어요.","Crecí en el campo."]},
+  {kr:"키우다",rom:"kiuda",es:"criar / cultivar",tag:"verbos",lvl:1,ex:["강아지를 키워요.","Crío un perrito."]},
+  {kr:"막다",rom:"makda",es:"bloquear / impedir",tag:"verbos",lvl:1,ex:["길을 막아요.","Bloquean la calle."]},
+  {kr:"채우다",rom:"chaeuda",es:"llenar",tag:"verbos",lvl:1,ex:["병을 물로 채워요.","Lleno la botella de agua."]},
+  {kr:"비우다",rom:"biuda",es:"vaciar",tag:"verbos",lvl:1,ex:["방을 비워요.","Vacío la habitación."]},
+  {kr:"남다",rom:"namda",es:"quedar / sobrar",tag:"verbos",lvl:1,ex:["음식이 남았어요.","Sobró comida."]},
+  {kr:"생기다",rom:"saenggida",es:"surgir / formarse",tag:"verbos",lvl:1,ex:["문제가 생겼어요.","Surgió un problema."]},
+  {kr:"평소",rom:"pyeongso",es:"normalmente / de costumbre",tag:"adverbios",lvl:1,ex:["평소에 일찍 자요.","Normalmente me acuesto temprano."]},
+  {kr:"예전",rom:"yejeon",es:"antes / antiguamente",tag:"tiempo",lvl:1,ex:["예전에 만났어요.","Nos conocimos antes."]},
+  {kr:"최근",rom:"choegeun",es:"recientemente",tag:"tiempo",lvl:1,ex:["최근에 바빠요.","Últimamente estoy ocupado."]},
+  {kr:"그때",rom:"geuttae",es:"entonces / en ese momento",tag:"tiempo",lvl:1,ex:["그때는 어렸어요.","Entonces era niño."]},
+  {kr:"마지막",rom:"majimak",es:"último / final",tag:"tiempo",lvl:1,ex:["마지막 기회예요.","Es la última oportunidad."]},
+  {kr:"우연히",rom:"uyeonhi",es:"por casualidad",tag:"adverbios",lvl:1,ex:["우연히 만났어요.","Nos encontramos por casualidad."]},
+  {kr:"훨씬",rom:"hwolssin",es:"mucho más",tag:"adverbios",lvl:1,ex:["훨씬 좋아요.","Es mucho mejor."]},
+  {kr:"더욱",rom:"deouk",es:"aún más",tag:"adverbios",lvl:1,ex:["더욱 노력해요.","Me esfuerzo aún más."]},
+  {kr:"대신",rom:"daesin",es:"en vez de / en cambio",tag:"adverbios",lvl:1,ex:["커피 대신 차를 마셔요.","Bebo té en vez de café."]},
+
+  /* ===== OFICIAL · batch final · 2급 ===== */
+  {kr:"세상",rom:"sesang",es:"mundo / la vida",tag:"abstracto",lvl:2,ex:["세상이 넓어요.","El mundo es ancho."]},
+  {kr:"인생",rom:"insaeng",es:"vida (humana)",tag:"abstracto",lvl:2,ex:["인생은 짧아요.","La vida es corta."]},
+  {kr:"희망",rom:"huimang",es:"esperanza",tag:"abstracto",lvl:2,ex:["희망을 가져요.","Ten esperanza."]},
+  {kr:"걱정",rom:"geokjeong",es:"preocupación",tag:"sentimientos",lvl:2,ex:["걱정이 많아요.","Tengo muchas preocupaciones."]},
+  {kr:"고민",rom:"gomin",es:"preocupación / dilema",tag:"sentimientos",lvl:2,ex:["고민이 있어요.","Tengo un dilema."]},
+  {kr:"재미",rom:"jaemi",es:"diversión / interés",tag:"abstracto",lvl:2,ex:["재미가 있어요.","Es divertido."]},
+  {kr:"흥미",rom:"heungmi",es:"interés",tag:"abstracto",lvl:2,ex:["흥미가 생겨요.","Me surge interés."]},
+  {kr:"두려움",rom:"duryeoum",es:"miedo / temor",tag:"sentimientos",lvl:2,ex:["두려움을 이겨요.","Venzo el miedo."]},
+  {kr:"이별",rom:"ibyeol",es:"despedida / separación",tag:"abstracto",lvl:2,ex:["이별이 슬퍼요.","La despedida es triste."]},
+  {kr:"만남",rom:"mannam",es:"encuentro",tag:"abstracto",lvl:2,ex:["좋은 만남이에요.","Es un buen encuentro."]},
+  {kr:"고통",rom:"gotong",es:"dolor / sufrimiento",tag:"abstracto",lvl:2,ex:["고통을 참아요.","Aguanto el dolor."]},
+  {kr:"불행",rom:"bulhaeng",es:"desgracia",tag:"abstracto",lvl:2,ex:["불행이 닥쳤어요.","Llegó la desgracia."]},
+  {kr:"매력",rom:"maeryeok",es:"encanto / atractivo",tag:"abstracto",lvl:2,ex:["매력이 있어요.","Tiene encanto."]},
+  {kr:"외국",rom:"oeguk",es:"país extranjero",tag:"lugares",lvl:2,ex:["외국에 살아요.","Vivo en el extranjero."]},
+  {kr:"해외",rom:"haeoe",es:"extranjero (ultramar)",tag:"lugares",lvl:2,ex:["해외 여행을 해요.","Viajo al extranjero."]},
+  {kr:"수도",rom:"sudo",es:"capital",tag:"lugares",lvl:2,ex:["한국의 수도는 서울이에요.","La capital de Corea es Seúl."]},
+  {kr:"광장",rom:"gwangjang",es:"plaza",tag:"lugares",lvl:2,ex:["광장에서 만나요.","Nos vemos en la plaza."]},
+  {kr:"골목",rom:"golmok",es:"callejón",tag:"lugares",lvl:2,ex:["좁은 골목이에요.","Es un callejón estrecho."]},
+  {kr:"주변",rom:"jubyeon",es:"alrededores",tag:"lugares",lvl:2,ex:["학교 주변이에요.","Es cerca de la escuela."]},
+  {kr:"슈퍼마켓",rom:"syupeomaket",es:"supermercado",tag:"lugares",lvl:2,ex:["슈퍼마켓에서 사요.","Compro en el supermercado."]},
+  {kr:"미용실",rom:"miyongsil",es:"peluquería",tag:"lugares",lvl:2,ex:["미용실에서 머리를 잘라요.","Me corto el pelo en la peluquería."]},
+  {kr:"체육관",rom:"cheyukgwan",es:"gimnasio",tag:"lugares",lvl:2,ex:["체육관에서 운동해요.","Hago ejercicio en el gimnasio."]},
+  {kr:"동물원",rom:"dongmurwon",es:"zoológico",tag:"lugares",lvl:2,ex:["동물원에 가요.","Voy al zoológico."]},
+  {kr:"시청",rom:"sicheong",es:"ayuntamiento",tag:"lugares",lvl:2,ex:["시청 앞에서 만나요.","Nos vemos frente al ayuntamiento."]},
+  {kr:"오래되다",rom:"oraedoeda",es:"ser antiguo / viejo",tag:"adjetivos",lvl:2,ex:["오래된 건물이에요.","Es un edificio antiguo."]},
+  {kr:"어리다",rom:"eorida",es:"ser pequeño / joven (edad)",tag:"adjetivos",lvl:2,ex:["아직 어려요.","Todavía es pequeño."]},
+  {kr:"바르다",rom:"bareuda",es:"ser recto / correcto",tag:"adjetivos",lvl:2,ex:["자세가 발라요.","Tiene buena postura."]},
+  {kr:"튼튼하다",rom:"teunteunhada",es:"ser robusto / resistente",tag:"adjetivos",lvl:2,ex:["다리가 튼튼해요.","El puente es resistente."]},
+  {kr:"거칠다",rom:"geochilda",es:"ser áspero / rudo",tag:"adjetivos",lvl:2,ex:["손이 거칠어요.","Tiene las manos ásperas."]},
+  {kr:"미끄럽다",rom:"mikkeureopda",es:"ser resbaladizo",tag:"adjetivos",lvl:2,ex:["바닥이 미끄러워요.","El suelo está resbaladizo."]},
+  {kr:"뚱뚱하다",rom:"ttungttunghada",es:"ser gordo",tag:"adjetivos",lvl:2,ex:["고양이가 뚱뚱해요.","El gato está gordo."]},
+  {kr:"날씬하다",rom:"nalssinhada",es:"ser esbelto / delgado",tag:"adjetivos",lvl:2,ex:["몸매가 날씬해요.","Tiene una figura esbelta."]},
+  {kr:"마르다",rom:"mareuda",es:"estar flaco / secarse",tag:"adjetivos",lvl:2,ex:["빨래가 말랐어요.","La ropa se secó."]},
+  {kr:"쌀쌀하다",rom:"ssalssalhada",es:"ser fresco (clima frío)",tag:"adjetivos",lvl:2,ex:["날씨가 쌀쌀해요.","Hace fresco."]},
+  {kr:"습하다",rom:"seupada",es:"ser húmedo",tag:"adjetivos",lvl:2,ex:["여름이 습해요.","El verano es húmedo."]},
+  {kr:"끝내다",rom:"kkeutnaeda",es:"terminar (algo)",tag:"verbos",lvl:2,ex:["일을 끝내요.","Termino el trabajo."]},
+  {kr:"바라다",rom:"barada",es:"desear / esperar",tag:"verbos",lvl:2,ex:["행복을 바라요.","Deseo felicidad."]},
+  {kr:"밝히다",rom:"balkida",es:"revelar / aclarar",tag:"verbos",lvl:2,ex:["사실을 밝혀요.","Revelo la verdad."]},
+  {kr:"숨기다",rom:"sumgida",es:"ocultar / esconder",tag:"verbos",lvl:2,ex:["감정을 숨겨요.","Oculto mis emociones."]},
+  {kr:"드리다",rom:"deurida",es:"dar (cortés / a un mayor)",tag:"verbos",lvl:2,ex:["선물을 드려요.","Le doy un regalo."]},
+  {kr:"모시다",rom:"mosida",es:"atender / acompañar (a un mayor)",tag:"verbos",lvl:2,ex:["부모님을 모셔요.","Cuido de mis padres."]},
+  {kr:"챙기다",rom:"chaenggida",es:"ocuparse de / preparar",tag:"verbos",lvl:2,ex:["짐을 챙겨요.","Preparo el equipaje."]},
+  {kr:"살피다",rom:"salpida",es:"examinar / observar",tag:"verbos",lvl:2,ex:["주변을 살펴요.","Observo alrededor."]},
+  {kr:"돌보다",rom:"dolboda",es:"cuidar",tag:"verbos",lvl:2,ex:["아이를 돌봐요.","Cuido al niño."]},
+  {kr:"기르다",rom:"gireuda",es:"criar / cultivar",tag:"verbos",lvl:2,ex:["화초를 길러요.","Cultivo plantas."]},
+  {kr:"낳다",rom:"nata",es:"dar a luz / parir",tag:"verbos",lvl:2,ex:["아기를 낳았어요.","Dio a luz un bebé."]},
+  {kr:"구하다",rom:"guhada",es:"buscar / obtener / salvar",tag:"verbos",lvl:2,ex:["도움을 구해요.","Busco ayuda."]},
+  {kr:"머물다",rom:"meomulda",es:"quedarse / hospedarse",tag:"verbos",lvl:2,ex:["호텔에 머물러요.","Me hospedo en el hotel."]},
+  {kr:"남기다",rom:"namgida",es:"dejar (atrás)",tag:"verbos",lvl:2,ex:["메모를 남겨요.","Dejo una nota."]},
+  {kr:"빠지다",rom:"ppajida",es:"caer en / faltar",tag:"verbos",lvl:2,ex:["물에 빠졌어요.","Se cayó al agua."]},
+  {kr:"맞추다",rom:"matchuda",es:"ajustar / acertar",tag:"verbos",lvl:2,ex:["답을 맞춰요.","Acierto la respuesta."]},
+  {kr:"이루다",rom:"iruda",es:"lograr / realizar",tag:"verbos",lvl:2,ex:["꿈을 이뤄요.","Realizo mi sueño."]},
+  {kr:"쌓다",rom:"ssata",es:"apilar / acumular",tag:"verbos",lvl:2,ex:["경험을 쌓아요.","Acumulo experiencia."]},
+  {kr:"무너지다",rom:"muneojida",es:"derrumbarse",tag:"verbos",lvl:2,ex:["벽이 무너졌어요.","La pared se derrumbó."]},
+  {kr:"망치다",rom:"mangchida",es:"arruinar / echar a perder",tag:"verbos",lvl:2,ex:["일을 망쳤어요.","Eché a perder el trabajo."]},
+  {kr:"부수다",rom:"busuda",es:"romper / destruir",tag:"verbos",lvl:2,ex:["문을 부숴요.","Rompe la puerta."]},
+  {kr:"깨다",rom:"kkaeda",es:"romper / despertar",tag:"verbos",lvl:2,ex:["잠에서 깨요.","Me despierto."]},
+  {kr:"깨우다",rom:"kkaeuda",es:"despertar (a alguien)",tag:"verbos",lvl:2,ex:["동생을 깨워요.","Despierto a mi hermano."]},
+  {kr:"계시다",rom:"gyesida",es:"estar (honorífico)",tag:"verbos",lvl:2,ex:["부모님이 집에 계세요.","Mis padres están en casa."]},
+  {kr:"앞으로",rom:"apeuro",es:"de ahora en adelante / hacia adelante",tag:"adverbios",lvl:2,ex:["앞으로 잘할게요.","De ahora en adelante lo haré bien."]},
+  {kr:"갈수록",rom:"galsurok",es:"cada vez más",tag:"adverbios",lvl:2,ex:["갈수록 어려워요.","Cada vez es más difícil."]},
+  {kr:"마침",rom:"machim",es:"justo / por suerte",tag:"adverbios",lvl:2,ex:["마침 잘 왔어요.","Justo llegaste a tiempo."]},
+  {kr:"중간",rom:"junggan",es:"el medio / la mitad",tag:"abstracto",lvl:2,ex:["중간에 쉬어요.","Descanso a la mitad."]},
+
+  /* ===== OFICIAL · batch final · 3급 ===== */
+  {kr:"삶",rom:"sam",es:"vida / existencia",tag:"abstracto",lvl:3,ex:["행복한 삶이에요.","Es una vida feliz."]},
+  {kr:"죽음",rom:"jugeum",es:"muerte",tag:"abstracto",lvl:3,ex:["죽음을 두려워해요.","Teme a la muerte."]},
+  {kr:"절망",rom:"jeolmang",es:"desesperación",tag:"abstracto",lvl:3,ex:["절망에 빠졌어요.","Cayó en la desesperación."]},
+  {kr:"운명",rom:"unmyeong",es:"destino",tag:"abstracto",lvl:3,ex:["운명을 믿어요.","Creo en el destino."]},
+  {kr:"평등",rom:"pyeongdeung",es:"igualdad",tag:"sociedad",lvl:3,ex:["남녀 평등이 중요해요.","La igualdad de género es importante."]},
+  {kr:"권리",rom:"gwolli",es:"derecho",tag:"sociedad",lvl:3,ex:["권리를 주장해요.","Reclamo mis derechos."]},
+  {kr:"의무",rom:"uimu",es:"deber / obligación",tag:"sociedad",lvl:3,ex:["의무를 다해요.","Cumplo con mi deber."]},
+  {kr:"의지",rom:"uiji",es:"voluntad",tag:"abstracto",lvl:3,ex:["의지가 강해요.","Tiene voluntad fuerte."]},
+  {kr:"열정",rom:"yeoljeong",es:"pasión",tag:"abstracto",lvl:3,ex:["열정이 넘쳐요.","Rebosa pasión."]},
+  {kr:"인내",rom:"innae",es:"paciencia / perseverancia",tag:"abstracto",lvl:3,ex:["인내가 필요해요.","Se necesita paciencia."]},
+  {kr:"욕구",rom:"yokgu",es:"deseo / necesidad",tag:"abstracto",lvl:3,ex:["욕구를 참아요.","Contengo el deseo."]},
+  {kr:"이성",rom:"iseong",es:"razón (raciocinio)",tag:"abstracto",lvl:3,ex:["이성을 잃지 마세요.","No pierdas la razón."]},
+  {kr:"양심",rom:"yangsim",es:"conciencia (moral)",tag:"abstracto",lvl:3,ex:["양심을 지켜요.","Mantengo limpia mi conciencia."]},
+  {kr:"도덕",rom:"dodeok",es:"moral",tag:"sociedad",lvl:3,ex:["도덕을 지켜요.","Respeto la moral."]},
+  {kr:"윤리",rom:"yulli",es:"ética",tag:"sociedad",lvl:3,ex:["직업 윤리가 중요해요.","La ética profesional importa."]},
+  {kr:"인격",rom:"ingyeok",es:"carácter (moral) / dignidad",tag:"abstracto",lvl:3,ex:["인격을 존중해요.","Respeto su dignidad."]},
+  {kr:"명예",rom:"myeongye",es:"honor",tag:"abstracto",lvl:3,ex:["명예를 지켜요.","Defiendo mi honor."]},
+  {kr:"자존심",rom:"jajonsim",es:"orgullo / amor propio",tag:"abstracto",lvl:3,ex:["자존심이 강해요.","Tiene mucho amor propio."]},
+  {kr:"자신감",rom:"jasingam",es:"confianza en uno mismo",tag:"abstracto",lvl:3,ex:["자신감을 가져요.","Ten confianza."]},
+  {kr:"책임감",rom:"chaegimgam",es:"sentido de responsabilidad",tag:"abstracto",lvl:3,ex:["책임감이 강해요.","Tiene gran sentido del deber."]},
+  {kr:"차별",rom:"chabyeol",es:"discriminación",tag:"sociedad",lvl:3,ex:["차별은 나빠요.","La discriminación es mala."]},
+  {kr:"갈등",rom:"galdeung",es:"conflicto",tag:"sociedad",lvl:3,ex:["갈등을 해결해요.","Resuelvo el conflicto."]},
+  {kr:"협력",rom:"hyeomnyeok",es:"cooperación",tag:"sociedad",lvl:3,ex:["협력이 필요해요.","Hace falta cooperación."]},
+  {kr:"위기",rom:"wigi",es:"crisis",tag:"abstracto",lvl:3,ex:["위기를 넘겨요.","Supero la crisis."]},
+  {kr:"가능성",rom:"ganeungseong",es:"posibilidad",tag:"abstracto",lvl:3,ex:["가능성이 높아요.","La posibilidad es alta."]},
+  {kr:"한계",rom:"hangye",es:"límite",tag:"abstracto",lvl:3,ex:["한계를 넘어요.","Supero el límite."]},
+  {kr:"자격",rom:"jagyeok",es:"cualificación / requisito",tag:"abstracto",lvl:3,ex:["자격이 있어요.","Tiene la cualificación."]},
+  {kr:"기대",rom:"gidae",es:"expectativa",tag:"abstracto",lvl:3,ex:["기대가 커요.","Las expectativas son altas."]},
+  {kr:"권력",rom:"gwollyeok",es:"poder (político)",tag:"sociedad",lvl:3,ex:["권력을 가져요.","Ostenta el poder."]},
+  {kr:"철학",rom:"cheolhak",es:"filosofía",tag:"sociedad",lvl:3,ex:["철학을 공부해요.","Estudio filosofía."]},
+  {kr:"사상",rom:"sasang",es:"pensamiento / ideología",tag:"sociedad",lvl:3,ex:["새로운 사상이에요.","Es un pensamiento nuevo."]},
+  {kr:"문학",rom:"munhak",es:"literatura",tag:"sociedad",lvl:3,ex:["한국 문학을 읽어요.","Leo literatura coreana."]},
+  {kr:"차지하다",rom:"chajihada",es:"ocupar (un puesto / proporción)",tag:"verbos",lvl:3,ex:["일등을 차지해요.","Ocupa el primer lugar."]},
+  {kr:"부딪치다",rom:"buditchida",es:"chocar / topar",tag:"verbos",lvl:3,ex:["벽에 부딪쳤어요.","Choqué con la pared."]},
+  {kr:"다투다",rom:"datuda",es:"discutir / disputar",tag:"verbos",lvl:3,ex:["사소한 일로 다퉈요.","Discuten por nimiedades."]},
+  {kr:"견디다",rom:"gyeondida",es:"soportar / aguantar",tag:"verbos",lvl:3,ex:["고통을 견뎌요.","Soporto el dolor."]},
+  {kr:"물려받다",rom:"mullyeobatda",es:"heredar",tag:"verbos",lvl:3,ex:["재산을 물려받아요.","Hereda los bienes."]},
+  {kr:"깨닫다",rom:"kkaedatda",es:"darse cuenta / comprender",tag:"verbos",lvl:3,ex:["잘못을 깨달아요.","Me doy cuenta del error."]},
+  {kr:"여기다",rom:"yeogida",es:"considerar / tener por",tag:"verbos",lvl:3,ex:["소중하게 여겨요.","Lo considero valioso."]},
+  {kr:"다루다",rom:"daruda",es:"manejar / tratar",tag:"verbos",lvl:3,ex:["기계를 다뤄요.","Manejo la máquina."]},
+  {kr:"다스리다",rom:"daseurida",es:"gobernar / dominar",tag:"verbos",lvl:3,ex:["마음을 다스려요.","Domino mis emociones."]},
+  {kr:"베풀다",rom:"bepulda",es:"brindar / conceder (bondad)",tag:"verbos",lvl:3,ex:["은혜를 베풀어요.","Concede su gracia."]},
+  {kr:"갖추다",rom:"gatchuda",es:"equipar / reunir (requisitos)",tag:"verbos",lvl:3,ex:["조건을 갖춰요.","Reúne los requisitos."]},
+  {kr:"비추다",rom:"bichuda",es:"iluminar / reflejar",tag:"verbos",lvl:3,ex:["거울에 비춰요.","Lo reflejo en el espejo."]},
+  {kr:"엄격하다",rom:"eomgyeokada",es:"ser estricto",tag:"adjetivos",lvl:3,ex:["규칙이 엄격해요.","Las reglas son estrictas."]},
+  {kr:"너그럽다",rom:"neogeureopda",es:"ser generoso / tolerante",tag:"adjetivos",lvl:3,ex:["마음이 너그러워요.","Es de corazón generoso."]},
+  {kr:"냉정하다",rom:"naengjeonghada",es:"ser frío / objetivo",tag:"adjetivos",lvl:3,ex:["냉정하게 판단해요.","Juzga con frialdad."]},
+  {kr:"침착하다",rom:"chimchakada",es:"ser sereno / tranquilo",tag:"adjetivos",lvl:3,ex:["침착하게 행동해요.","Actúa con calma."]},
+  {kr:"신중하다",rom:"sinjunghada",es:"ser prudente / cauteloso",tag:"adjetivos",lvl:3,ex:["신중하게 결정해요.","Decido con prudencia."]},
+  {kr:"겸손하다",rom:"gyeomsonhada",es:"ser humilde",tag:"adjetivos",lvl:3,ex:["태도가 겸손해요.","Su actitud es humilde."]},
+  {kr:"정중하다",rom:"jeongjunghada",es:"ser cortés / respetuoso",tag:"adjetivos",lvl:3,ex:["정중하게 거절해요.","Rechaza con cortesía."]},
+  {kr:"무례하다",rom:"muryehada",es:"ser grosero / maleducado",tag:"adjetivos",lvl:3,ex:["무례하게 말해요.","Habla con grosería."]},
+  {kr:"현명하다",rom:"hyeonmyeonghada",es:"ser sabio / sensato",tag:"adjetivos",lvl:3,ex:["현명한 선택이에요.","Es una elección sensata."]},
+  {kr:"어리석다",rom:"eoriseokda",es:"ser tonto / necio",tag:"adjetivos",lvl:3,ex:["어리석은 실수예요.","Es un error tonto."]},
+  {kr:"유능하다",rom:"yuneunghada",es:"ser competente / capaz",tag:"adjetivos",lvl:3,ex:["유능한 직원이에요.","Es un empleado competente."]},
+  {kr:"진지하다",rom:"jinjihada",es:"ser serio (formal)",tag:"adjetivos",lvl:3,ex:["진지하게 이야기해요.","Hablamos en serio."]},
+
+  /* ===== OFICIAL · batch 5 · familia / cuerpo ===== */
+  {kr:"삼촌",rom:"samchon",es:"tío",tag:"familia",lvl:1,ex:["삼촌이 놀러 왔어요.","Mi tío vino de visita."]},
+  {kr:"이모",rom:"imo",es:"tía (materna)",tag:"familia",lvl:1,ex:["이모가 친절해요.","Mi tía es amable."]},
+  {kr:"고모",rom:"gomo",es:"tía (paterna)",tag:"familia",lvl:1,ex:["고모 댁에 가요.","Voy a casa de mi tía."]},
+  {kr:"조카",rom:"joka",es:"sobrino/a",tag:"familia",lvl:2,ex:["조카가 귀여워요.","Mi sobrino es lindo."]},
+  {kr:"사촌",rom:"sachon",es:"primo/a",tag:"familia",lvl:2,ex:["사촌과 놀아요.","Juego con mi primo."]},
+  {kr:"손자",rom:"sonja",es:"nieto",tag:"familia",lvl:2,ex:["할머니가 손자를 안아요.","La abuela abraza al nieto."]},
+  {kr:"며느리",rom:"myeoneuri",es:"nuera",tag:"familia",lvl:3,ex:["며느리가 효도해요.","La nuera es filial."]},
+  {kr:"사위",rom:"sawi",es:"yerno",tag:"familia",lvl:3,ex:["사위가 인사해요.","El yerno saluda."]},
+  {kr:"이마",rom:"ima",es:"frente",tag:"cuerpo",lvl:2,ex:["이마가 뜨거워요.","La frente está caliente."]},
+  {kr:"입술",rom:"ipsul",es:"labio",tag:"cuerpo",lvl:2,ex:["입술이 말랐어요.","Tengo los labios secos."]},
+  {kr:"혀",rom:"hyeo",es:"lengua",tag:"cuerpo",lvl:2,ex:["혀를 데었어요.","Me quemé la lengua."]},
+  {kr:"손바닥",rom:"sonbadak",es:"palma de la mano",tag:"cuerpo",lvl:2,ex:["손바닥을 펴요.","Abro la palma."]},
+  {kr:"팔꿈치",rom:"palkkumchi",es:"codo",tag:"cuerpo",lvl:2,ex:["팔꿈치를 다쳤어요.","Me lastimé el codo."]},
+  {kr:"손목",rom:"sonmok",es:"muñeca",tag:"cuerpo",lvl:2,ex:["손목이 아파요.","Me duele la muñeca."]},
+  {kr:"발목",rom:"balmok",es:"tobillo",tag:"cuerpo",lvl:2,ex:["발목을 삐었어요.","Me torcí el tobillo."]},
+  {kr:"근육",rom:"geunyuk",es:"músculo",tag:"cuerpo",lvl:3,ex:["근육이 아파요.","Me duelen los músculos."]},
+  {kr:"심장",rom:"simjang",es:"corazón (órgano)",tag:"cuerpo",lvl:3,ex:["심장이 빨리 뛰어요.","El corazón late rápido."]},
+  {kr:"뇌",rom:"noe",es:"cerebro",tag:"cuerpo",lvl:3,ex:["뇌가 활동해요.","El cerebro trabaja."]},
+
+  /* ===== OFICIAL · batch 5 · comida ===== */
+  {kr:"두부",rom:"dubu",es:"tofu",tag:"comida",lvl:2,ex:["두부를 먹어요.","Como tofu."]},
+  {kr:"만두",rom:"mandu",es:"empanadilla (dumpling)",tag:"comida",lvl:2,ex:["만두를 쪄요.","Cocino al vapor las empanadillas."]},
+  {kr:"떡",rom:"tteok",es:"pastel de arroz",tag:"comida",lvl:2,ex:["떡이 쫄깃해요.","El tteok es masticable."]},
+  {kr:"김",rom:"gim",es:"alga seca (gim)",tag:"comida",lvl:2,ex:["김에 밥을 싸요.","Envuelvo arroz en alga."]},
+  {kr:"새우",rom:"saeu",es:"camarón / gamba",tag:"comida",lvl:2,ex:["새우가 신선해요.","El camarón está fresco."]},
+  {kr:"마늘",rom:"maneul",es:"ajo",tag:"comida",lvl:2,ex:["마늘을 넣어요.","Le pongo ajo."]},
+  {kr:"오이",rom:"oi",es:"pepino",tag:"comida",lvl:2,ex:["오이가 시원해요.","El pepino es refrescante."]},
+  {kr:"호박",rom:"hobak",es:"calabaza",tag:"comida",lvl:2,ex:["호박을 볶아요.","Salteo calabaza."]},
+  {kr:"버섯",rom:"beoseot",es:"hongo / seta",tag:"comida",lvl:2,ex:["버섯을 좋아해요.","Me gustan los hongos."]},
+  {kr:"상추",rom:"sangchu",es:"lechuga",tag:"comida",lvl:2,ex:["상추에 싸 먹어요.","Lo como envuelto en lechuga."]},
+  {kr:"옥수수",rom:"oksusu",es:"maíz",tag:"comida",lvl:2,ex:["옥수수를 삶아요.","Hiervo maíz."]},
+  {kr:"고구마",rom:"goguma",es:"batata / camote",tag:"comida",lvl:2,ex:["고구마가 달아요.","La batata es dulce."]},
+  {kr:"후추",rom:"huchu",es:"pimienta",tag:"comida",lvl:2,ex:["후추를 뿌려요.","Espolvoreo pimienta."]},
+  {kr:"식초",rom:"sikcho",es:"vinagre",tag:"comida",lvl:2,ex:["식초를 조금 넣어요.","Añado un poco de vinagre."]},
+  {kr:"밀가루",rom:"milgaru",es:"harina",tag:"comida",lvl:2,ex:["밀가루로 빵을 만들어요.","Hago pan con harina."]},
+  {kr:"버터",rom:"beoteo",es:"mantequilla",tag:"comida",lvl:2,ex:["빵에 버터를 발라요.","Unto mantequilla en el pan."]},
+  {kr:"치즈",rom:"chijeu",es:"queso",tag:"comida",lvl:2,ex:["치즈를 올려요.","Le pongo queso encima."]},
+  {kr:"복숭아",rom:"boksunga",es:"melocotón / durazno",tag:"comida",lvl:2,ex:["복숭아가 달아요.","El durazno es dulce."]},
+  {kr:"레몬",rom:"remon",es:"limón",tag:"comida",lvl:2,ex:["레몬이 셔요.","El limón es ácido."]},
+  {kr:"오렌지",rom:"orenji",es:"naranja",tag:"comida",lvl:2,ex:["오렌지를 까요.","Pelo una naranja."]},
+
+  /* ===== OFICIAL · batch 5 · animales / naturaleza ===== */
+  {kr:"사자",rom:"saja",es:"león",tag:"naturaleza",lvl:2,ex:["사자가 사나워요.","El león es feroz."]},
+  {kr:"호랑이",rom:"horangi",es:"tigre",tag:"naturaleza",lvl:2,ex:["호랑이가 무서워요.","El tigre da miedo."]},
+  {kr:"곰",rom:"gom",es:"oso",tag:"naturaleza",lvl:2,ex:["곰이 잠을 자요.","El oso duerme."]},
+  {kr:"코끼리",rom:"kokkiri",es:"elefante",tag:"naturaleza",lvl:2,ex:["코끼리는 커요.","El elefante es grande."]},
+  {kr:"원숭이",rom:"wonsungi",es:"mono",tag:"naturaleza",lvl:2,ex:["원숭이가 나무에 올라가요.","El mono sube al árbol."]},
+  {kr:"토끼",rom:"tokki",es:"conejo",tag:"naturaleza",lvl:2,ex:["토끼가 빨라요.","El conejo es rápido."]},
+  {kr:"뱀",rom:"baem",es:"serpiente",tag:"naturaleza",lvl:2,ex:["뱀이 기어가요.","La serpiente repta."]},
+  {kr:"거북이",rom:"geobugi",es:"tortuga",tag:"naturaleza",lvl:2,ex:["거북이가 느려요.","La tortuga es lenta."]},
+  {kr:"개구리",rom:"gaeguri",es:"rana",tag:"naturaleza",lvl:2,ex:["개구리가 울어요.","La rana croa."]},
+  {kr:"양",rom:"yang",es:"oveja",tag:"naturaleza",lvl:2,ex:["양이 풀을 먹어요.","La oveja come hierba."]},
+  {kr:"오리",rom:"ori",es:"pato",tag:"naturaleza",lvl:2,ex:["오리가 헤엄쳐요.","El pato nada."]},
+  {kr:"비둘기",rom:"bidulgi",es:"paloma",tag:"naturaleza",lvl:2,ex:["비둘기가 날아가요.","La paloma vuela."]},
+  {kr:"곤충",rom:"gonchung",es:"insecto",tag:"naturaleza",lvl:3,ex:["곤충을 관찰해요.","Observo insectos."]},
+  {kr:"벌",rom:"beol",es:"abeja",tag:"naturaleza",lvl:2,ex:["벌이 꽃에 앉아요.","La abeja se posa en la flor."]},
+  {kr:"나비",rom:"nabi",es:"mariposa",tag:"naturaleza",lvl:2,ex:["나비가 예뻐요.","La mariposa es bonita."]},
+  {kr:"모기",rom:"mogi",es:"mosquito",tag:"naturaleza",lvl:2,ex:["모기에 물렸어요.","Me picó un mosquito."]},
+  {kr:"개미",rom:"gaemi",es:"hormiga",tag:"naturaleza",lvl:2,ex:["개미가 부지런해요.","La hormiga es trabajadora."]},
+  {kr:"풀",rom:"pul",es:"hierba / pasto",tag:"naturaleza",lvl:1,ex:["풀이 자라요.","La hierba crece."]},
+  {kr:"잎",rom:"ip",es:"hoja (de planta)",tag:"naturaleza",lvl:2,ex:["잎이 떨어져요.","Caen las hojas."]},
+  {kr:"뿌리",rom:"ppuri",es:"raíz",tag:"naturaleza",lvl:2,ex:["뿌리가 깊어요.","La raíz es profunda."]},
+  {kr:"씨앗",rom:"ssiat",es:"semilla",tag:"naturaleza",lvl:2,ex:["씨앗을 심어요.","Siembro semillas."]},
+  {kr:"무지개",rom:"mujigae",es:"arcoíris",tag:"naturaleza",lvl:2,ex:["무지개가 떴어요.","Salió un arcoíris."]},
+  {kr:"번개",rom:"beongae",es:"relámpago",tag:"naturaleza",lvl:2,ex:["번개가 쳐요.","Cae un relámpago."]},
+  {kr:"천둥",rom:"cheondung",es:"trueno",tag:"naturaleza",lvl:2,ex:["천둥이 울려요.","Truena."]},
+  {kr:"안개",rom:"angae",es:"niebla",tag:"naturaleza",lvl:2,ex:["안개가 꼈어요.","Hay niebla."]},
+  {kr:"홍수",rom:"hongsu",es:"inundación",tag:"naturaleza",lvl:3,ex:["홍수가 났어요.","Hubo una inundación."]},
+  {kr:"가뭄",rom:"gamum",es:"sequía",tag:"naturaleza",lvl:3,ex:["가뭄이 심해요.","La sequía es severa."]},
+
+  /* ===== OFICIAL · batch 5 · casa / objetos ===== */
+  {kr:"가구",rom:"gagu",es:"mueble",tag:"objetos",lvl:2,ex:["가구를 옮겨요.","Muevo los muebles."]},
+  {kr:"옷장",rom:"otjang",es:"armario / ropero",tag:"objetos",lvl:2,ex:["옷을 옷장에 넣어요.","Guardo la ropa en el armario."]},
+  {kr:"서랍",rom:"seorap",es:"cajón",tag:"objetos",lvl:2,ex:["서랍을 열어요.","Abro el cajón."]},
+  {kr:"선반",rom:"seonban",es:"estante / repisa",tag:"objetos",lvl:2,ex:["선반에 책을 놓아요.","Pongo libros en el estante."]},
+  {kr:"커튼",rom:"keoteun",es:"cortina",tag:"objetos",lvl:2,ex:["커튼을 쳐요.","Corro la cortina."]},
+  {kr:"베개",rom:"begae",es:"almohada",tag:"objetos",lvl:2,ex:["베개가 푹신해요.","La almohada es mullida."]},
+  {kr:"이불",rom:"ibul",es:"edredón / manta",tag:"objetos",lvl:2,ex:["이불을 덮어요.","Me tapo con la manta."]},
+  {kr:"쓰레기통",rom:"sseuregitong",es:"basurero / papelera",tag:"objetos",lvl:2,ex:["쓰레기통에 버려요.","Lo tiro al basurero."]},
+  {kr:"망치",rom:"mangchi",es:"martillo",tag:"objetos",lvl:2,ex:["망치로 못을 박아요.","Clavo con el martillo."]},
+  {kr:"가위",rom:"gawi",es:"tijeras",tag:"objetos",lvl:2,ex:["가위로 잘라요.","Corto con tijeras."]},
+  {kr:"칼",rom:"kal",es:"cuchillo",tag:"objetos",lvl:2,ex:["칼이 날카로워요.","El cuchillo está afilado."]},
+  {kr:"바늘",rom:"baneul",es:"aguja",tag:"objetos",lvl:2,ex:["바늘에 실을 꿰요.","Enhebro la aguja."]},
+  {kr:"실",rom:"sil",es:"hilo",tag:"objetos",lvl:2,ex:["실이 끊어졌어요.","Se cortó el hilo."]},
+  {kr:"단추",rom:"danchu",es:"botón (de ropa)",tag:"objetos",lvl:2,ex:["단추를 채워요.","Me abrocho el botón."]},
+  {kr:"끈",rom:"kkeun",es:"cordón / cuerda",tag:"objetos",lvl:2,ex:["신발 끈을 묶어요.","Ato los cordones."]},
+  {kr:"전구",rom:"jeongu",es:"bombilla",tag:"objetos",lvl:2,ex:["전구가 나갔어요.","Se fundió la bombilla."]},
+  {kr:"충전기",rom:"chungjeongi",es:"cargador",tag:"objetos",lvl:2,ex:["충전기를 빌려요.","Pido prestado un cargador."]},
+  {kr:"리모컨",rom:"rimokeon",es:"control remoto",tag:"objetos",lvl:2,ex:["리모컨이 어디 있어요?","¿Dónde está el control?"]},
+  {kr:"빗",rom:"bit",es:"peine",tag:"objetos",lvl:2,ex:["빗으로 머리를 빗어요.","Me peino con el peine."]},
+  {kr:"손수건",rom:"sonsugeon",es:"pañuelo",tag:"objetos",lvl:2,ex:["손수건으로 닦아요.","Me limpio con el pañuelo."]},
+  {kr:"봉투",rom:"bongtu",es:"sobre / bolsa",tag:"objetos",lvl:2,ex:["편지를 봉투에 넣어요.","Meto la carta en el sobre."]},
+  {kr:"상자",rom:"sangja",es:"caja",tag:"objetos",lvl:2,ex:["상자를 열어요.","Abro la caja."]},
+  {kr:"테이프",rom:"teipeu",es:"cinta adhesiva",tag:"objetos",lvl:2,ex:["테이프로 붙여요.","Lo pego con cinta."]},
+
+  /* ===== OFICIAL · batch 5 · escuela / trabajo ===== */
+  {kr:"칠판",rom:"chilpan",es:"pizarra",tag:"objetos",lvl:2,ex:["칠판에 써요.","Escribo en la pizarra."]},
+  {kr:"책가방",rom:"chaekgabang",es:"mochila escolar",tag:"objetos",lvl:1,ex:["책가방이 무거워요.","La mochila pesa."]},
+  {kr:"필통",rom:"piltong",es:"estuche (de lápices)",tag:"objetos",lvl:1,ex:["필통에 연필이 있어요.","Hay lápices en el estuche."]},
+  {kr:"자",rom:"ja",es:"regla (para medir)",tag:"objetos",lvl:1,ex:["자로 선을 그어요.","Trazo una línea con la regla."]},
+  {kr:"색연필",rom:"saegyeonpil",es:"lápiz de color",tag:"objetos",lvl:1,ex:["색연필로 칠해요.","Coloreo con lápices de color."]},
+  {kr:"소풍",rom:"sopung",es:"excursión / día de campo",tag:"actividades",lvl:2,ex:["내일 소풍을 가요.","Mañana vamos de excursión."]},
+  {kr:"발표",rom:"balpyo",es:"presentación / exposición",tag:"abstracto",lvl:2,ex:["발표를 준비해요.","Preparo la presentación."]},
+  {kr:"토론",rom:"toron",es:"debate",tag:"abstracto",lvl:3,ex:["토론에 참여해요.","Participo en el debate."]},
+  {kr:"강의",rom:"gangui",es:"clase magistral / conferencia",tag:"abstracto",lvl:3,ex:["강의를 들어요.","Asisto a la conferencia."]},
+  {kr:"교수",rom:"gyosu",es:"profesor (universitario)",tag:"personas",lvl:2,ex:["교수님께 질문해요.","Le pregunto al profesor."]},
+  {kr:"학년",rom:"hangnyeon",es:"curso / grado escolar",tag:"abstracto",lvl:2,ex:["몇 학년이에요?","¿En qué curso estás?"]},
+  {kr:"학기",rom:"hakgi",es:"semestre",tag:"abstracto",lvl:2,ex:["새 학기가 시작돼요.","Empieza el nuevo semestre."]},
+  {kr:"장학금",rom:"janghakgeum",es:"beca",tag:"abstracto",lvl:3,ex:["장학금을 받았어요.","Recibí una beca."]},
+  {kr:"기숙사",rom:"gisuksa",es:"residencia / dormitorio",tag:"lugares",lvl:3,ex:["기숙사에서 살아요.","Vivo en la residencia."]},
+  {kr:"변호사",rom:"byeonhosa",es:"abogado",tag:"personas",lvl:3,ex:["변호사와 상담해요.","Consulto con un abogado."]},
+  {kr:"판사",rom:"pansa",es:"juez",tag:"personas",lvl:3,ex:["판사가 판결해요.","El juez dicta sentencia."]},
+  {kr:"약사",rom:"yaksa",es:"farmacéutico",tag:"personas",lvl:2,ex:["약사가 약을 줘요.","El farmacéutico da la medicina."]},
+  {kr:"요리사",rom:"yorisa",es:"cocinero / chef",tag:"personas",lvl:2,ex:["요리사가 음식을 만들어요.","El chef prepara la comida."]},
+  {kr:"소방관",rom:"sobanggwan",es:"bombero",tag:"personas",lvl:2,ex:["소방관이 불을 꺼요.","El bombero apaga el fuego."]},
+  {kr:"점원",rom:"jeomwon",es:"dependiente",tag:"personas",lvl:2,ex:["점원이 도와줘요.","El dependiente ayuda."]},
+  {kr:"화가",rom:"hwaga",es:"pintor",tag:"personas",lvl:2,ex:["화가가 그림을 그려요.","El pintor pinta un cuadro."]},
+  {kr:"비서",rom:"biseo",es:"secretario/a",tag:"personas",lvl:3,ex:["비서가 일정을 관리해요.","El secretario gestiona la agenda."]},
+  {kr:"통역사",rom:"tongyeoksa",es:"intérprete",tag:"personas",lvl:3,ex:["통역사가 통역해요.","El intérprete traduce en vivo."]},
+  {kr:"번역가",rom:"beonyeokga",es:"traductor",tag:"personas",lvl:3,ex:["번역가가 책을 번역해요.","El traductor traduce el libro."]},
+
+  /* ===== OFICIAL · batch 5 · emociones / abstracto / tiempo ===== */
+  {kr:"미움",rom:"mium",es:"odio / antipatía",tag:"sentimientos",lvl:3,ex:["미움을 버려요.","Dejo de lado el odio."]},
+  {kr:"질투",rom:"jiltu",es:"celos / envidia",tag:"sentimientos",lvl:3,ex:["질투가 나요.","Tengo celos."]},
+  {kr:"분노",rom:"bunno",es:"ira",tag:"sentimientos",lvl:3,ex:["분노를 참아요.","Contengo la ira."]},
+  {kr:"만족",rom:"manjok",es:"satisfacción",tag:"sentimientos",lvl:3,ex:["만족을 느껴요.","Siento satisfacción."]},
+  {kr:"불만",rom:"bulman",es:"descontento / queja",tag:"sentimientos",lvl:3,ex:["불만이 많아요.","Tiene muchas quejas."]},
+  {kr:"우정",rom:"ujeong",es:"amistad",tag:"abstracto",lvl:3,ex:["우정이 깊어요.","La amistad es profunda."]},
+  {kr:"배려",rom:"baeryeo",es:"consideración / atención",tag:"abstracto",lvl:3,ex:["배려가 고마워요.","Agradezco tu consideración."]},
+  {kr:"격려",rom:"gyeongnyeo",es:"ánimo / aliento",tag:"abstracto",lvl:3,ex:["격려해 주세요.","Anímame, por favor."]},
+  {kr:"위로",rom:"wiro",es:"consuelo",tag:"abstracto",lvl:3,ex:["위로가 돼요.","Es un consuelo."]},
+  {kr:"비난",rom:"binan",es:"crítica / reproche",tag:"abstracto",lvl:3,ex:["비난을 받아요.","Recibe críticas."]},
+  {kr:"오해",rom:"ohae",es:"malentendido",tag:"abstracto",lvl:3,ex:["오해를 풀어요.","Aclaro el malentendido."]},
+  {kr:"진실",rom:"jinsil",es:"verdad",tag:"abstracto",lvl:3,ex:["진실을 말해요.","Digo la verdad."]},
+  {kr:"욕심",rom:"yoksim",es:"codicia / ambición",tag:"sentimientos",lvl:2,ex:["욕심이 많아요.","Es muy codicioso."]},
+  {kr:"호기심",rom:"hogisim",es:"curiosidad",tag:"sentimientos",lvl:3,ex:["호기심이 많아요.","Tiene mucha curiosidad."]},
+  {kr:"평일",rom:"pyeongil",es:"día laborable / entre semana",tag:"tiempo",lvl:2,ex:["평일에는 일해요.","Entre semana trabajo."]},
+  {kr:"연말",rom:"yeonmal",es:"fin de año",tag:"tiempo",lvl:2,ex:["연말에 바빠요.","A fin de año estoy ocupado."]},
+  {kr:"차례",rom:"charye",es:"turno / orden",tag:"abstracto",lvl:2,ex:["제 차례예요.","Es mi turno."]},
+  {kr:"마감",rom:"magam",es:"fecha límite / cierre",tag:"tiempo",lvl:3,ex:["마감이 내일이에요.","La fecha límite es mañana."]},
+  {kr:"시기",rom:"sigi",es:"época / momento",tag:"tiempo",lvl:3,ex:["좋은 시기예요.","Es un buen momento."]},
+  {kr:"시대",rom:"sidae",es:"era / época",tag:"tiempo",lvl:3,ex:["새로운 시대예요.","Es una nueva era."]},
+  {kr:"세기",rom:"segi",es:"siglo",tag:"tiempo",lvl:3,ex:["21세기예요.","Es el siglo XXI."]},
+
+  /* ===== OFICIAL · batch 5 · verbos / adjetivos ===== */
+  {kr:"외우다",rom:"oeuda",es:"memorizar",tag:"verbos",lvl:2,ex:["단어를 외워요.","Memorizo palabras."]},
+  {kr:"익히다",rom:"ikida",es:"aprender bien / dominar",tag:"verbos",lvl:2,ex:["기술을 익혀요.","Domino la técnica."]},
+  {kr:"가리키다",rom:"garikida",es:"señalar / indicar",tag:"verbos",lvl:2,ex:["손으로 가리켜요.","Señalo con la mano."]},
+  {kr:"알아보다",rom:"araboda",es:"averiguar / reconocer",tag:"verbos",lvl:2,ex:["가격을 알아봐요.","Averiguo el precio."]},
+  {kr:"알아듣다",rom:"aradeutda",es:"entender (al oír)",tag:"verbos",lvl:2,ex:["말을 알아들어요.","Entiendo lo que dice."]},
+  {kr:"알리다",rom:"allida",es:"avisar / informar",tag:"verbos",lvl:2,ex:["소식을 알려요.","Aviso la noticia."]},
+  {kr:"안다",rom:"anda",es:"abrazar / sostener en brazos",tag:"verbos",lvl:2,ex:["아기를 안아요.","Sostengo al bebé."]},
+  {kr:"끼다",rom:"kkida",es:"ponerse (anillo, guantes)",tag:"verbos",lvl:2,ex:["반지를 껴요.","Me pongo el anillo."]},
+  {kr:"차다",rom:"chada",es:"patear / llevar (reloj)",tag:"verbos",lvl:2,ex:["공을 차요.","Pateo la pelota."]},
+  {kr:"먹이다",rom:"meogida",es:"dar de comer / alimentar",tag:"verbos",lvl:2,ex:["아기에게 밥을 먹여요.","Le doy de comer al bebé."]},
+  {kr:"기록하다",rom:"girokada",es:"anotar / registrar",tag:"verbos",lvl:3,ex:["내용을 기록해요.","Registro el contenido."]},
+  {kr:"속이다",rom:"sogida",es:"engañar",tag:"verbos",lvl:3,ex:["사람을 속여요.","Engaña a la gente."]},
+  {kr:"훔치다",rom:"humchida",es:"robar",tag:"verbos",lvl:3,ex:["물건을 훔쳐요.","Roba cosas."]},
+  {kr:"빼앗다",rom:"ppaeatda",es:"arrebatar / quitar",tag:"verbos",lvl:3,ex:["장난감을 빼앗아요.","Le quita el juguete."]},
+  {kr:"돌려주다",rom:"dollyeojuda",es:"devolver",tag:"verbos",lvl:2,ex:["책을 돌려줘요.","Devuelvo el libro."]},
+  {kr:"맡기다",rom:"matgida",es:"confiar / dejar (a cargo)",tag:"verbos",lvl:3,ex:["일을 맡겨요.","Le encargo el trabajo."]},
+  {kr:"빌려주다",rom:"billyeojuda",es:"prestar",tag:"verbos",lvl:2,ex:["돈을 빌려줘요.","Presto dinero."]},
+  {kr:"외치다",rom:"oechida",es:"gritar / exclamar",tag:"verbos",lvl:3,ex:["크게 외쳐요.","Grita fuerte."]},
+  {kr:"떠들다",rom:"tteodeulda",es:"alborotar / hacer ruido",tag:"verbos",lvl:2,ex:["교실에서 떠들어요.","Alborotan en el aula."]},
+  {kr:"외출하다",rom:"oechulhada",es:"salir (de casa)",tag:"verbos",lvl:2,ex:["저녁에 외출해요.","Salgo por la noche."]},
+  {kr:"그립다",rom:"geuripda",es:"añorar / echar de menos",tag:"adjetivos",lvl:3,ex:["고향이 그리워요.","Echo de menos mi tierra."]},
+  {kr:"반갑다",rom:"bangapda",es:"alegrarse de ver / encantado",tag:"adjetivos",lvl:2,ex:["만나서 반가워요.","Encantado de conocerte."]},
+  {kr:"고맙다",rom:"gomapda",es:"estar agradecido",tag:"adjetivos",lvl:1,ex:["정말 고마워요.","Muchas gracias."]},
+  {kr:"미안하다",rom:"mianhada",es:"sentirlo / disculparse",tag:"adjetivos",lvl:1,ex:["늦어서 미안해요.","Perdón por llegar tarde."]},
+  {kr:"죄송하다",rom:"joesonghada",es:"lamentar (formal)",tag:"adjetivos",lvl:2,ex:["정말 죄송해요.","Lo siento mucho."]},
+  {kr:"섭섭하다",rom:"seopseopada",es:"sentirse dolido / apenado",tag:"adjetivos",lvl:3,ex:["헤어져서 섭섭해요.","Me apena despedirme."]},
+  {kr:"억울하다",rom:"eogulhada",es:"sentirse tratado injustamente",tag:"adjetivos",lvl:3,ex:["억울한 일이에요.","Es una injusticia."]},
+  {kr:"짜증나다",rom:"jjajeungnada",es:"estar irritado / fastidiado",tag:"adjetivos",lvl:2,ex:["날씨 때문에 짜증나요.","Me irrita el clima."]},
+  {kr:"설레다",rom:"seolleda",es:"estar ilusionado / emocionado",tag:"adjetivos",lvl:3,ex:["여행 생각에 설레요.","Me ilusiona pensar en el viaje."]},
+
+  /* ===== ALTA FRECUENCIA · fundamentales que faltaban ===== */
+  {kr:"있다",rom:"itda",es:"haber / estar / tener",tag:"verbos",lvl:1,ex:["시간이 있어요.","Tengo tiempo."]},
+  {kr:"없다",rom:"eopda",es:"no haber / no tener",tag:"verbos",lvl:1,ex:["돈이 없어요.","No tengo dinero."]},
+  {kr:"되다",rom:"doeda",es:"volverse / llegar a ser / poder",tag:"verbos",lvl:1,ex:["의사가 됐어요.","Llegó a ser médico."]},
+  {kr:"아니다",rom:"anida",es:"no ser",tag:"adjetivos",lvl:1,ex:["학생이 아니에요.","No es estudiante."]},
+  {kr:"싶다",rom:"sipda",es:"querer (deseo, auxiliar)",tag:"adjetivos",lvl:2,ex:["집에 가고 싶어요.","Quiero ir a casa."]},
+  {kr:"보이다",rom:"boida",es:"verse / parecer",tag:"verbos",lvl:2,ex:["바다가 보여요.","Se ve el mar."]},
+  {kr:"들리다",rom:"deullida",es:"oírse / sonar",tag:"verbos",lvl:2,ex:["소리가 들려요.","Se oye un sonido."]},
+  {kr:"나다",rom:"nada",es:"salir / brotar / ocurrir",tag:"verbos",lvl:2,ex:["열이 나요.","Tengo fiebre."]},
+  {kr:"빠르다",rom:"ppareuda",es:"ser rápido",tag:"adjetivos",lvl:1,ex:["기차가 빨라요.","El tren es rápido."]},
+  {kr:"느리다",rom:"neurida",es:"ser lento",tag:"adjetivos",lvl:1,ex:["걸음이 느려요.","Camina despacio."]},
+  {kr:"그렇다",rom:"geureota",es:"ser así",tag:"adjetivos",lvl:2,ex:["맞아요, 그래요.","Sí, es así."]},
+  {kr:"이렇다",rom:"ireota",es:"ser así (esto)",tag:"adjetivos",lvl:2,ex:["이런 일이 있었어요.","Pasó algo así."]},
+  {kr:"저렇다",rom:"jeoreota",es:"ser así (aquello)",tag:"adjetivos",lvl:3,ex:["저런 사람도 있어요.","También hay gente así."]},
+  {kr:"어떻다",rom:"eotteota",es:"cómo ser",tag:"adjetivos",lvl:2,ex:["기분이 어때요?","¿Cómo te sientes?"]},
+  {kr:"괜찮다",rom:"gwaenchanta",es:"estar bien / no pasa nada",tag:"adjetivos",lvl:1,ex:["저는 괜찮아요.","Yo estoy bien."]},
+  {kr:"맛없다",rom:"madeopda",es:"no estar rico",tag:"adjetivos",lvl:1,ex:["국이 맛없어요.","La sopa no está rica."]},
+  {kr:"싫다",rom:"silta",es:"no gustar / detestar",tag:"adjetivos",lvl:1,ex:["겨울이 싫어요.","No me gusta el invierno."]},
+  {kr:"사랑하다",rom:"saranghada",es:"amar",tag:"verbos",lvl:1,ex:["가족을 사랑해요.","Amo a mi familia."]},
+  {kr:"미워하다",rom:"miwohada",es:"odiar / detestar",tag:"verbos",lvl:2,ex:["아무도 미워하지 마세요.","No odies a nadie."]},
+  {kr:"걷다",rom:"geotda",es:"caminar",tag:"verbos",lvl:1,ex:["공원을 걸어요.","Camino por el parque."]},
+  {kr:"뛰다",rom:"ttwida",es:"correr / saltar",tag:"verbos",lvl:1,ex:["아이가 뛰어요.","El niño corre."]},
+  {kr:"달리다",rom:"dallida",es:"correr",tag:"verbos",lvl:2,ex:["빠르게 달려요.","Corre rápido."]},
+  {kr:"날다",rom:"nalda",es:"volar",tag:"verbos",lvl:2,ex:["새가 날아요.","El pájaro vuela."]},
+  {kr:"헤엄치다",rom:"heeomchida",es:"nadar",tag:"verbos",lvl:2,ex:["물고기가 헤엄쳐요.","El pez nada."]},
+  {kr:"메다",rom:"meda",es:"cargar (al hombro)",tag:"verbos",lvl:2,ex:["가방을 메요.","Me cuelgo la mochila."]},
+  {kr:"갚다",rom:"gapda",es:"devolver (deuda / favor)",tag:"verbos",lvl:2,ex:["빚을 갚아요.","Pago la deuda."]},
+  {kr:"춤추다",rom:"chumchuda",es:"bailar",tag:"verbos",lvl:1,ex:["같이 춤춰요.","Bailemos juntos."]},
+  {kr:"빨다",rom:"ppalda",es:"lavar (frotando) / chupar",tag:"verbos",lvl:2,ex:["빨래를 빨아요.","Lavo la ropa."]},
+  {kr:"볶다",rom:"bokda",es:"saltear / freír",tag:"verbos",lvl:2,ex:["채소를 볶아요.","Salteo verduras."]},
+  {kr:"죽다",rom:"jukda",es:"morir",tag:"verbos",lvl:1,ex:["꽃이 죽었어요.","La flor se murió."]},
+  {kr:"그",rom:"geu",es:"ese / esa (det.)",tag:"determinantes",lvl:1,ex:["그 사람이 누구예요?","¿Quién es esa persona?"]},
+  {kr:"새",rom:"sae",es:"nuevo (det.)",tag:"determinantes",lvl:1,ex:["새 옷을 샀어요.","Compré ropa nueva."]},
+  {kr:"옛",rom:"yet",es:"antiguo / de antaño (det.)",tag:"determinantes",lvl:2,ex:["옛 친구를 만났어요.","Vi a un viejo amigo."]},
+  {kr:"모든",rom:"modeun",es:"todo / cada (det.)",tag:"determinantes",lvl:1,ex:["모든 사람이 좋아해요.","A todos les gusta."]},
+  {kr:"무엇",rom:"mueot",es:"qué",tag:"preguntas",lvl:1,ex:["이것은 무엇이에요?","¿Qué es esto?"]},
+
+  /* ===== ALTA FRECUENCIA · más vocabulario de examen ===== */
+  {kr:"곳",rom:"got",es:"lugar / sitio",tag:"lugares",lvl:1,ex:["조용한 곳이에요.","Es un lugar tranquilo."]},
+  {kr:"잘못",rom:"jalmot",es:"error / falta",tag:"abstracto",lvl:2,ex:["제 잘못이에요.","Es mi culpa."]},
+  {kr:"나중",rom:"najung",es:"después / luego",tag:"tiempo",lvl:2,ex:["나중에 전화할게요.","Te llamo luego."]},
+  {kr:"아까",rom:"akka",es:"hace un rato",tag:"adverbios",lvl:1,ex:["아까 봤어요.","Lo vi hace un rato."]},
+  {kr:"늘",rom:"neul",es:"siempre",tag:"adverbios",lvl:2,ex:["늘 웃어요.","Siempre sonríe."]},
+  {kr:"그만",rom:"geuman",es:"basta / dejar de",tag:"adverbios",lvl:2,ex:["그만 하세요.","Para ya."]},
+  {kr:"덜",rom:"deol",es:"menos",tag:"adverbios",lvl:2,ex:["덜 매워요.","Es menos picante."]},
+  {kr:"더",rom:"deo",es:"más",tag:"adverbios",lvl:1,ex:["더 주세요.","Dame más."]},
+  {kr:"가장",rom:"gajang",es:"el más / lo más",tag:"adverbios",lvl:2,ex:["가장 좋아요.","Es lo mejor."]},
+  {kr:"제일",rom:"jeil",es:"el primero / el más",tag:"adverbios",lvl:1,ex:["제일 커요.","Es el más grande."]},
+  {kr:"좀",rom:"jom",es:"un poco / por favor",tag:"adverbios",lvl:1,ex:["좀 도와주세요.","Ayúdame, por favor."]},
+  {kr:"꼭",rom:"kkok",es:"sin falta / seguro",tag:"adverbios",lvl:1,ex:["꼭 올게요.","Vendré sin falta."]},
+  {kr:"값",rom:"gap",es:"precio / valor",tag:"abstracto",lvl:1,ex:["값이 싸요.","El precio es barato."]},
+  {kr:"색",rom:"saek",es:"color",tag:"abstracto",lvl:1,ex:["무슨 색을 좋아해요?","¿Qué color te gusta?"]},
+  {kr:"글씨",rom:"geulssi",es:"letra (escritura a mano)",tag:"abstracto",lvl:2,ex:["글씨가 예뻐요.","Tiene buena letra."]},
+  {kr:"머리카락",rom:"meorikarak",es:"cabello / pelo",tag:"cuerpo",lvl:2,ex:["머리카락이 길어요.","Tiene el pelo largo."]},
+  {kr:"눈썹",rom:"nunsseop",es:"ceja",tag:"cuerpo",lvl:2,ex:["눈썹이 진해요.","Tiene cejas espesas."]},
+  {kr:"볼",rom:"bol",es:"mejilla",tag:"cuerpo",lvl:2,ex:["볼이 빨개요.","Tiene las mejillas rojas."]},
+  {kr:"턱",rom:"teok",es:"mentón / barbilla",tag:"cuerpo",lvl:2,ex:["턱을 만져요.","Me toco el mentón."]},
+  {kr:"엉덩이",rom:"eongdeongi",es:"trasero / nalgas",tag:"cuerpo",lvl:2,ex:["엉덩이가 아파요.","Me duele el trasero."]},
+  {kr:"주먹",rom:"jumeok",es:"puño",tag:"cuerpo",lvl:2,ex:["주먹을 쥐어요.","Cierro el puño."]},
+  {kr:"반찬",rom:"banchan",es:"guarnición / acompañamiento",tag:"comida",lvl:2,ex:["반찬이 많아요.","Hay muchas guarniciones."]},
+  {kr:"양념",rom:"yangnyeom",es:"condimento / aliño",tag:"comida",lvl:3,ex:["양념을 넣어요.","Le pongo condimento."]},
+  {kr:"음료",rom:"eumnyo",es:"bebida",tag:"comida",lvl:2,ex:["음료를 시켜요.","Pido una bebida."]},
+  {kr:"카페",rom:"kape",es:"cafetería",tag:"lugares",lvl:1,ex:["카페에서 만나요.","Nos vemos en la cafetería."]},
+  {kr:"노래방",rom:"noraebang",es:"karaoke",tag:"lugares",lvl:2,ex:["노래방에 가요.","Vamos al karaoke."]},
+  {kr:"마트",rom:"mateu",es:"supermercado",tag:"lugares",lvl:1,ex:["마트에서 장을 봐요.","Hago la compra en el súper."]},
+  {kr:"모임",rom:"moim",es:"reunión / encuentro",tag:"actividades",lvl:2,ex:["모임이 있어요.","Tengo una reunión."]},
+  {kr:"결혼",rom:"gyeolhon",es:"matrimonio / boda",tag:"abstracto",lvl:2,ex:["결혼을 축하해요.","Felicidades por tu boda."]},
+  {kr:"여권",rom:"yeogwon",es:"pasaporte",tag:"objetos",lvl:2,ex:["여권을 보여 주세요.","Muéstreme el pasaporte."]},
+  {kr:"짐",rom:"jim",es:"equipaje / carga",tag:"objetos",lvl:2,ex:["짐이 많아요.","Tengo mucho equipaje."]},
+  {kr:"관광",rom:"gwangwang",es:"turismo",tag:"actividades",lvl:3,ex:["관광을 즐겨요.","Disfruto del turismo."]},
+  {kr:"검색",rom:"geomsaek",es:"búsqueda (en internet)",tag:"abstracto",lvl:3,ex:["인터넷에서 검색해요.","Busco en internet."]},
+  {kr:"비밀번호",rom:"bimilbeonho",es:"contraseña",tag:"objetos",lvl:2,ex:["비밀번호를 잊었어요.","Olvidé la contraseña."]},
+  {kr:"주사",rom:"jusa",es:"inyección",tag:"abstracto",lvl:2,ex:["주사를 맞아요.","Me ponen una inyección."]},
+  {kr:"상처",rom:"sangcheo",es:"herida",tag:"abstracto",lvl:2,ex:["상처가 났어요.","Me hice una herida."]},
+  {kr:"등산",rom:"deungsan",es:"montañismo / senderismo",tag:"actividades",lvl:2,ex:["주말에 등산해요.","Hago senderismo el fin de semana."]},
+  {kr:"낚시",rom:"nakksi",es:"pesca (deporte)",tag:"actividades",lvl:2,ex:["낚시를 해요.","Voy de pesca."]},
+  {kr:"날개",rom:"nalgae",es:"ala",tag:"naturaleza",lvl:2,ex:["새가 날개를 펴요.","El pájaro abre las alas."]},
+  {kr:"꼬리",rom:"kkori",es:"cola (de animal)",tag:"naturaleza",lvl:2,ex:["강아지가 꼬리를 흔들어요.","El perro mueve la cola."]},
+  {kr:"털",rom:"teol",es:"pelo (de animal) / pelaje",tag:"naturaleza",lvl:2,ex:["고양이 털이 부드러워요.","El pelo del gato es suave."]},
+  {kr:"가지",rom:"gaji",es:"rama",tag:"naturaleza",lvl:2,ex:["나뭇가지가 부러졌어요.","Se rompió una rama."]},
+  {kr:"열매",rom:"yeolmae",es:"fruto",tag:"naturaleza",lvl:2,ex:["나무에 열매가 열려요.","El árbol da frutos."]},
+  {kr:"보물",rom:"bomul",es:"tesoro",tag:"objetos",lvl:2,ex:["보물을 찾아요.","Busco un tesoro."]},
+  {kr:"운",rom:"un",es:"suerte",tag:"abstracto",lvl:2,ex:["운이 좋아요.","Tengo suerte."]},
+  {kr:"만지다",rom:"manjida",es:"tocar",tag:"verbos",lvl:2,ex:["만지지 마세요.","No toque."]},
+  {kr:"흔들다",rom:"heundeulda",es:"sacudir / agitar",tag:"verbos",lvl:2,ex:["손을 흔들어요.","Agito la mano."]},
+  {kr:"바뀌다",rom:"bakkwida",es:"cambiarse / ser cambiado",tag:"verbos",lvl:2,ex:["신호가 바뀌어요.","Cambia el semáforo."]},
+  {kr:"올라가다",rom:"ollagada",es:"subir",tag:"verbos",lvl:1,ex:["계단을 올라가요.","Subo las escaleras."]},
+  {kr:"내려가다",rom:"naeryeogada",es:"bajar",tag:"verbos",lvl:1,ex:["아래로 내려가요.","Bajo abajo."]},
+  {kr:"방문하다",rom:"bangmunhada",es:"visitar",tag:"verbos",lvl:3,ex:["고향을 방문해요.","Visito mi pueblo."]},
+  {kr:"즐기다",rom:"jeulgida",es:"disfrutar",tag:"verbos",lvl:3,ex:["휴가를 즐겨요.","Disfruto las vacaciones."]},
+  {kr:"눕다",rom:"nupda",es:"acostarse / tumbarse",tag:"verbos",lvl:2,ex:["침대에 누워요.","Me acuesto en la cama."]},
+  {kr:"다녀오다",rom:"danyeooda",es:"ir y volver",tag:"verbos",lvl:2,ex:["학교에 다녀와요.","Voy a la escuela y vuelvo."]},
+  {kr:"돌다",rom:"dolda",es:"girar / dar vueltas",tag:"verbos",lvl:2,ex:["오른쪽으로 돌아요.","Giro a la derecha."]},
+  {kr:"심다",rom:"simda",es:"plantar / sembrar",tag:"verbos",lvl:2,ex:["나무를 심어요.","Planto un árbol."]},
+  {kr:"따다",rom:"ttada",es:"recoger (fruta) / obtener",tag:"verbos",lvl:2,ex:["사과를 따요.","Recojo manzanas."]},
+  {kr:"뽑다",rom:"ppopda",es:"sacar / arrancar / elegir",tag:"verbos",lvl:2,ex:["이를 뽑아요.","Me sacan un diente."]},
+  {kr:"감다",rom:"gamda",es:"cerrar (ojos) / lavar (cabello)",tag:"verbos",lvl:2,ex:["눈을 감아요.","Cierro los ojos."]},
+  {kr:"빗다",rom:"bitda",es:"peinar",tag:"verbos",lvl:2,ex:["머리를 빗어요.","Me peino."]},
+  {kr:"깎다",rom:"kkakda",es:"cortar (pelo) / pelar / rebajar",tag:"verbos",lvl:2,ex:["사과를 깎아요.","Pelo una manzana."]},
+  {kr:"면도하다",rom:"myeondohada",es:"afeitarse",tag:"verbos",lvl:3,ex:["아침에 면도해요.","Me afeito por la mañana."]},
+  {kr:"물다",rom:"mulda",es:"morder",tag:"verbos",lvl:2,ex:["개가 물어요.","El perro muerde."]},
+  {kr:"삼키다",rom:"samkida",es:"tragar",tag:"verbos",lvl:3,ex:["약을 삼켜요.","Trago la pastilla."]},
+  {kr:"씹다",rom:"ssipda",es:"masticar",tag:"verbos",lvl:2,ex:["천천히 씹어요.","Mastico despacio."]},
+  {kr:"울리다",rom:"ullida",es:"hacer sonar / hacer llorar",tag:"verbos",lvl:3,ex:["벨을 울려요.","Hago sonar el timbre."]},
+  {kr:"웃기다",rom:"utgida",es:"hacer reír / ser gracioso",tag:"verbos",lvl:3,ex:["친구를 웃겨요.","Hago reír a mi amigo."]},
+  {kr:"놀리다",rom:"nollida",es:"burlarse / tomar el pelo",tag:"verbos",lvl:3,ex:["동생을 놀려요.","Le tomo el pelo a mi hermano."]},
+  {kr:"건강하다",rom:"geonganghada",es:"ser / estar sano",tag:"adjetivos",lvl:2,ex:["할아버지가 건강해요.","Mi abuelo está sano."]},
+  {kr:"낮다",rom:"natda",es:"ser bajo (altura)",tag:"adjetivos",lvl:1,ex:["천장이 낮아요.","El techo es bajo."]},
+  {kr:"시다",rom:"sida",es:"ser ácido / agrio",tag:"adjetivos",lvl:2,ex:["레몬이 셔요.","El limón es ácido."]},
+  {kr:"싱겁다",rom:"singgeopda",es:"ser soso / desabrido",tag:"adjetivos",lvl:2,ex:["국이 싱거워요.","La sopa está sosa."]},
+  {kr:"두렵다",rom:"duryeopda",es:"ser temible / tener miedo",tag:"adjetivos",lvl:3,ex:["실패가 두려워요.","Tengo miedo al fracaso."]},
+  {kr:"불쌍하다",rom:"bulssanghada",es:"dar lástima / ser pobre (compasión)",tag:"adjetivos",lvl:3,ex:["강아지가 불쌍해요.","El perrito da lástima."]},
+  {kr:"안타깝다",rom:"antakkapda",es:"ser lamentable / dar pena",tag:"adjetivos",lvl:3,ex:["결과가 안타까워요.","El resultado da pena."]},
+  {kr:"귀하다",rom:"gwihada",es:"ser valioso / escaso",tag:"adjetivos",lvl:3,ex:["귀한 손님이에요.","Es un invitado de honor."]},
+  {kr:"위대하다",rom:"widaehada",es:"ser grande / grandioso",tag:"adjetivos",lvl:3,ex:["위대한 인물이에요.","Es un gran personaje."]}
 ];
 
 const PHRASES = {
@@ -850,7 +2060,189 @@ const DAILY_SENTENCES = [
   {kr:"내일 만나요",rom:"naeil mannayo",es:"Nos vemos mañana"},
   {kr:"이름이 뭐예요?",rom:"ireumi mwoyeyo?",es:"¿Cómo te llamas?"},
   {kr:"배고파요",rom:"baegopayo",es:"Tengo hambre"},
-  {kr:"행복한 하루 되세요",rom:"haengbokan haru doeseyo",es:"Que tengas un día feliz"}
+  {kr:"행복한 하루 되세요",rom:"haengbokan haru doeseyo",es:"Que tengas un día feliz"},
+
+  /* ===== Sabiduría coreana · 한국의 사상·예·전통 (100) ===== */
+  {kr:"부모님을 공경하세요.",rom:"bumonimeul gonggyeonghaseyo.",es:"Respeta a tus padres. (la piedad filial, 효)"},
+  {kr:"효도는 모든 행동의 근본이에요.",rom:"hyodoneun modeun haengdongui geunboniyeyo.",es:"La piedad filial es la raíz de toda conducta. (Sohak)"},
+  {kr:"부모님의 은혜를 잊지 마세요.",rom:"bumonimui eunhyereul itji maseyo.",es:"No olvides la gracia de tus padres."},
+  {kr:"아침저녁으로 부모님께 문안드려요.",rom:"achimjeonyeogeuro bumonimkke munandeuryeoyo.",es:"Saluda a tus padres mañana y noche. (Sohak)"},
+  {kr:"부모님이 부르시면 바로 대답하세요.",rom:"bumonimi bureusimyeon baro daedaphaseyo.",es:"Cuando tus padres te llamen, responde enseguida. (Sohak)"},
+  {kr:"형제는 서로 아끼고 도와야 해요.",rom:"hyeongjeneun seoro akkigo dowaya haeyo.",es:"Los hermanos deben quererse y ayudarse."},
+  {kr:"웃어른을 먼저 생각하세요.",rom:"useoreuneul meonjeo saenggakaseyo.",es:"Piensa primero en los mayores."},
+  {kr:"부모와 자식 사이에는 사랑이 있어야 해요.",rom:"bumowa jasik saieneun sarangi isseoya haeyo.",es:"Entre padres e hijos debe haber afecto. (Cinco Lazos · 오륜)"},
+  {kr:"임금과 신하 사이에는 의리가 있어야 해요.",rom:"imgeumgwa sinha saieneun uiriga isseoya haeyo.",es:"Entre gobernante y súbdito debe haber rectitud. (오륜)"},
+  {kr:"부부 사이에는 서로 다름을 존중해야 해요.",rom:"bubu saieneun seoro dareumeul jonjunghaeya haeyo.",es:"Entre esposos debe haber respeto a sus diferencias. (오륜)"},
+  {kr:"어른과 아이 사이에는 순서가 있어요.",rom:"eoreungwa ai saieneun sunseoga isseoyo.",es:"Entre mayores y jóvenes hay un orden. (오륜)"},
+  {kr:"친구 사이에는 믿음이 있어야 해요.",rom:"chingu saieneun mideumi isseoya haeyo.",es:"Entre amigos debe haber confianza. (오륜)"},
+  {kr:"예의는 사람의 근본이에요.",rom:"yeuineun saramui geunboniyeyo.",es:"La cortesía es la base de la persona. (예, 禮)"},
+  {kr:"어른께는 두 손으로 드리세요.",rom:"eoreunkkeneun du soneuro deuriseyo.",es:"A los mayores, ofréceles con ambas manos."},
+  {kr:"어른보다 먼저 식사하지 마세요.",rom:"eoreunboda meonjeo siksahaji maseyo.",es:"No empieces a comer antes que los mayores."},
+  {kr:"인사는 마음에서 우러나와야 해요.",rom:"insaneun maeumeseo ureonawaya haeyo.",es:"El saludo debe nacer del corazón."},
+  {kr:"남을 존중하면 나도 존중받아요.",rom:"nameul jonjunghamyeon nado jonjungbadayo.",es:"Si respetas a otros, también te respetarán."},
+  {kr:"말은 공손하게 하세요.",rom:"mareun gongsonhage haseyo.",es:"Habla con cortesía."},
+  {kr:"웃어른께는 높임말을 써요.",rom:"useoreunkkeneun nopimmareul sseoyo.",es:"A los mayores se les habla con honoríficos."},
+  {kr:"배움에는 끝이 없어요.",rom:"baeumeneun kkeuchi eopseoyo.",es:"El aprendizaje no tiene fin."},
+  {kr:"어려서 배우지 않으면 늙어서 후회해요.",rom:"eoryeoseo baeuji aneumyeon neulgeoseo huhoehaeyo.",es:"Si no aprendes de joven, te arrepentirás de viejo. (Myeongsim Bogam)"},
+  {kr:"하나를 들으면 열을 알도록 노력하세요.",rom:"hanareul deureumyeon yeoreul aldorok noryeokaseyo.",es:"Esfuérzate por entender diez al oír uno. (聞一知十)"},
+  {kr:"아는 것을 안다 하고 모르는 것을 모른다 하세요.",rom:"aneun geoseul anda hago moreuneun geoseul moreunda haseyo.",es:"Di que sabes lo que sabes y que ignoras lo que ignoras. (Analectas)"},
+  {kr:"배우고 때때로 익히면 기쁘지 않겠어요?",rom:"baeugo ttaettaero ikimyeon gippeuji ankesseoyo?",es:"¿No es una alegría aprender y practicar a su tiempo? (Analectas)"},
+  {kr:"세 사람이 길을 가면 그중에 스승이 있어요.",rom:"se sarami gireul gamyeon geujunge seuseungi isseoyo.",es:"Si tres caminan juntos, hay un maestro entre ellos. (Analectas)"},
+  {kr:"옛것을 익혀 새것을 알아요.",rom:"yetgeoseul ikyeo saegeoseul arayo.",es:"Repasa lo viejo para conocer lo nuevo. (溫故知新)"},
+  {kr:"책 속에 길이 있어요.",rom:"chaek soge giri isseoyo.",es:"En los libros hay un camino."},
+  {kr:"배운 것은 반드시 실천하세요.",rom:"baeun geoseun bandeusi silcheonhaseyo.",es:"Lo aprendido, ponlo siempre en práctica."},
+  {kr:"자신을 먼저 다스리세요.",rom:"jasineul meonjeo daseuriseyo.",es:"Gobiérnate primero a ti mismo. (수신, 修身)"},
+  {kr:"몸과 마음을 바르게 하세요.",rom:"momgwa maeumeul bareuge haseyo.",es:"Mantén recto el cuerpo y la mente."},
+  {kr:"하루에 세 번 자신을 돌아보세요.",rom:"harue se beon jasineul doraboseyo.",es:"Examínate tres veces al día. (Analectas)"},
+  {kr:"잘못을 알면 바로 고치세요.",rom:"jalmoseul almyeon baro gochiseyo.",es:"Si reconoces un error, corrígelo enseguida."},
+  {kr:"욕심을 줄이면 마음이 편해요.",rom:"yoksimeul jurimyeon maeumi pyeonhaeyo.",es:"Si reduces la codicia, la mente se calma."},
+  {kr:"참는 것이 덕이에요.",rom:"chamneun geosi deogiyeyo.",es:"La paciencia es una virtud. (忍)"},
+  {kr:"화가 날 때 한 번 더 참으세요.",rom:"hwaga nal ttae han beon deo chameuseyo.",es:"Cuando te enojes, aguanta una vez más."},
+  {kr:"작은 일에도 정성을 다하세요.",rom:"jageun iredo jeongseongeul dahaseyo.",es:"Pon todo tu empeño incluso en lo pequeño. (誠)"},
+  {kr:"게으름은 모든 실패의 원인이에요.",rom:"geeoreumeun modeun silpaeui woniniyeyo.",es:"La pereza es la causa de todo fracaso."},
+  {kr:"부지런함은 값진 보물이에요.",rom:"bujireonhameun gapjin bomuriyeyo.",es:"La diligencia es un tesoro valioso. (勤)"},
+  {kr:"정직이 최선의 방법이에요.",rom:"jeongjigi choeseonui bangbeobiyeyo.",es:"La honestidad es la mejor política."},
+  {kr:"한 번 한 약속은 꼭 지키세요.",rom:"han beon han yaksogeun kkok jikiseyo.",es:"Una promesa hecha, cúmplela siempre. (信)"},
+  {kr:"믿음이 없으면 설 수 없어요.",rom:"mideumi eopseumyeon seol su eopseoyo.",es:"Sin confianza no se puede sostener nada. (Analectas)"},
+  {kr:"거짓말은 또 다른 거짓말을 불러요.",rom:"geojinmareun tto dareun geojinmareul bulleoyo.",es:"Una mentira trae otra mentira."},
+  {kr:"말보다 행동으로 보여 주세요.",rom:"malboda haengdongeuro boyeo juseyo.",es:"Demuéstralo con hechos, no con palabras."},
+  {kr:"신용은 돈보다 귀해요.",rom:"sinyongeun donboda gwihaeyo.",es:"La buena fama vale más que el dinero."},
+  {kr:"벼는 익을수록 고개를 숙여요.",rom:"byeoneun igeulsurok gogaereul sugyeoyo.",es:"La espiga, cuanto más madura, más se inclina. (humildad)"},
+  {kr:"교만은 패망의 지름길이에요.",rom:"gyomaneun paemangui jireumgiriyeyo.",es:"La soberbia es el atajo a la ruina."},
+  {kr:"자신을 낮추면 남이 높여 줘요.",rom:"jasineul natchumyeon nami nopyeo jwoyo.",es:"Si te rebajas, otros te elevarán."},
+  {kr:"가득 차면 넘쳐요.",rom:"gadeuk chamyeon neomchyeoyo.",es:"Lo que se llena, se desborda. (moderación)"},
+  {kr:"잘난 척하지 마세요.",rom:"jallan cheokaji maseyo.",es:"No presumas."},
+  {kr:"어진 사람은 남을 사랑해요.",rom:"eojin sarameun nameul saranghaeyo.",es:"El benevolente ama a los demás. (仁者愛人)"},
+  {kr:"내가 싫은 일은 남에게도 하지 마세요.",rom:"naega sireun ireun namegedo haji maseyo.",es:"No hagas a otros lo que no quieres para ti. (己所不欲勿施於人)"},
+  {kr:"의로운 일에는 망설이지 마세요.",rom:"uiroun ireneun mangseoriji maseyo.",es:"No dudes ante lo que es justo. (義)"},
+  {kr:"작은 이익보다 옳음을 택하세요.",rom:"jageun iikboda oreumeul taekaseyo.",es:"Elige lo correcto antes que un pequeño beneficio."},
+  {kr:"어려운 이웃을 도우세요.",rom:"eoryeoun iuseul douseyo.",es:"Ayuda al vecino necesitado."},
+  {kr:"받은 은혜는 잊지 말고 갚으세요.",rom:"badeun eunhyeneun itji malgo gapeuseyo.",es:"No olvides el favor recibido; devuélvelo."},
+  {kr:"좋은 친구는 평생의 보배예요.",rom:"joeun chinguneun pyeongsaengui bobaeyeyo.",es:"Un buen amigo es un tesoro de por vida."},
+  {kr:"친구의 잘못은 따뜻하게 충고하세요.",rom:"chinguui jalmoseun ttatteutage chunggohaseyo.",es:"Aconseja con calidez los errores de un amigo."},
+  {kr:"멀리 있어도 마음이 통하면 이웃이에요.",rom:"meolli isseodo maeumi tonghamyeon iusiyeyo.",es:"Aunque lejos, si los corazones conectan, son vecinos."},
+  {kr:"이웃과 사이좋게 지내세요.",rom:"iutgwa saijoke jinaeseyo.",es:"Llévate bien con tus vecinos."},
+  {kr:"함께하면 더 멀리 가요.",rom:"hamkkehamyeon deo meolli gayo.",es:"Juntos se llega más lejos."},
+  {kr:"시간은 금이에요.",rom:"siganeun geumiyeyo.",es:"El tiempo es oro."},
+  {kr:"천 리 길도 한 걸음부터예요.",rom:"cheon ri gildo han georeumbuteoyeyo.",es:"Un viaje de mil leguas empieza con un paso."},
+  {kr:"티끌 모아 태산이에요.",rom:"tikkeul moa taesaniyeyo.",es:"Granito a granito se hace una montaña."},
+  {kr:"시작이 반이에요.",rom:"sijagi baniyeyo.",es:"Empezar es la mitad del trabajo."},
+  {kr:"열 번 찍어 안 넘어가는 나무 없어요.",rom:"yeol beon jjigeo an neomeoganeun namu eopseoyo.",es:"No hay árbol que no caiga a los diez hachazos. (perseverancia)"},
+  {kr:"포기하지 않으면 길이 열려요.",rom:"pogihaji aneumyeon giri yeollyeoyo.",es:"Si no te rindes, se abre el camino."},
+  {kr:"오늘 할 일을 내일로 미루지 마세요.",rom:"oneul hal ireul naeillo miruji maseyo.",es:"No dejes para mañana lo que puedes hacer hoy."},
+  {kr:"노력은 배신하지 않아요.",rom:"noryeogeun baesinhaji anayo.",es:"El esfuerzo no traiciona."},
+  {kr:"말 한마디로 천 냥 빚을 갚아요.",rom:"mal hanmadiro cheon nyang bijeul gapayo.",es:"Con una buena palabra se paga una gran deuda."},
+  {kr:"가는 말이 고와야 오는 말이 고와요.",rom:"ganeun mari gowaya oneun mari gowayo.",es:"Si tus palabras son amables, también lo serán las que recibas."},
+  {kr:"낮말은 새가 듣고 밤말은 쥐가 들어요.",rom:"nanmareun saega deutgo bammareun jwiga deureoyo.",es:"Las paredes oyen: cuida lo que dices."},
+  {kr:"말을 아끼는 사람이 지혜로워요.",rom:"mareul akkineun sarami jihyerowoyo.",es:"Quien mide sus palabras es sabio."},
+  {kr:"칭찬은 사람을 춤추게 해요.",rom:"chingchaneun sarameul chumchuge haeyo.",es:"El elogio hace bailar a la gente."},
+  {kr:"백 번 듣는 것보다 한 번 보는 것이 나아요.",rom:"baek beon deunneun geotboda han beon boneun geosi naayo.",es:"Más vale ver una vez que oír cien. (百聞不如一見)"},
+  {kr:"아는 길도 물어 가세요.",rom:"aneun gildo mureo gaseyo.",es:"Aun el camino conocido, pregúntalo. (prudencia)"},
+  {kr:"호랑이에게 물려가도 정신만 차리면 살아요.",rom:"horangiege mullyeogado jeongsinman charimyeon sarayo.",es:"Aun en peligro, si mantienes la calma, sobrevives."},
+  {kr:"우물 안 개구리가 되지 마세요.",rom:"umul an gaeguriga doeji maseyo.",es:"No seas una rana en el pozo: amplía tu mirada."},
+  {kr:"등잔 밑이 어두워요.",rom:"deungjan michi eoduwoyo.",es:"Bajo la lámpara está oscuro: lo cercano se pasa por alto."},
+  {kr:"콩 심은 데 콩 나고 팥 심은 데 팥 나요.",rom:"kong simeun de kong nago pat simeun de pat nayo.",es:"Cada semilla da su fruto: cosechas lo que siembras."},
+  {kr:"뿌린 대로 거둬요.",rom:"ppurin daero geodwoyo.",es:"Cosechas lo que siembras."},
+  {kr:"공든 탑이 무너지랴.",rom:"gongdeun tabi muneojirya.",es:"Una torre hecha con esfuerzo no se derrumba."},
+  {kr:"윗물이 맑아야 아랫물이 맑아요.",rom:"winmuri malgaya araenmuri malgayo.",es:"Si el agua de arriba es clara, también la de abajo: el ejemplo de los mayores."},
+  {kr:"사람은 죽으면 이름을 남겨요.",rom:"sarameun jugeumyeon ireumeul namgyeoyo.",es:"El hombre, al morir, deja su nombre. (虎死留皮 人死留名)"},
+  {kr:"늦었다고 생각할 때가 가장 빨라요.",rom:"neujeotdago saenggakal ttaega gajang ppallayo.",es:"Cuando crees que es tarde, es el mejor momento."},
+  {kr:"실패는 성공의 어머니예요.",rom:"silpaeneun seonggongui eomeoniyeyo.",es:"El fracaso es la madre del éxito."},
+  {kr:"우리말과 글을 사랑하세요.",rom:"urimalgwa geureul saranghaseyo.",es:"Ama tu lengua y tu escritura."},
+  {kr:"세종대왕이 한글을 만드셨어요.",rom:"sejongdaewangi hangeureul mandeusyeosseoyo.",es:"El rey Sejong creó el Hangul. (historia)"},
+  {kr:"한글은 백성을 위한 글자예요.",rom:"hangeureun baekseongeul wihan geuljayeyo.",es:"El Hangul es una escritura para el pueblo. (Hunminjeongeum)"},
+  {kr:"조상을 기억하고 공경하세요.",rom:"josangeul gieokago gonggyeonghaseyo.",es:"Recuerda y honra a tus ancestros."},
+  {kr:"한복은 우리의 전통 옷이에요.",rom:"hanbogeun uriui jeontong osiyeyo.",es:"El hanbok es nuestra ropa tradicional."},
+  {kr:"명절에는 온 가족이 모여요.",rom:"myeongjeoreneun on gajogi moyeoyo.",es:"En las fiestas tradicionales se reúne toda la familia."},
+  {kr:"어른께 세배를 드려요.",rom:"eoreunkke sebaereul deuryeoyo.",es:"Hacemos la reverencia de Año Nuevo a los mayores. (Seollal)"},
+  {kr:"두레와 품앗이는 서로 돕는 전통이에요.",rom:"durewa pumasineun seoro domneun jeontongiyeyo.",es:"El dure y el pumasi son tradiciones de ayuda mutua."},
+  {kr:"선조들의 지혜를 배우세요.",rom:"seonjodeurui jihyereul baeuseyo.",es:"Aprende la sabiduría de los antepasados."},
+  {kr:"바른 마음이 바른 행동을 만들어요.",rom:"bareun maeumi bareun haengdongeul mandeureoyo.",es:"Un corazón recto produce una conducta recta."},
+  {kr:"덕은 외롭지 않아요. 반드시 이웃이 있어요.",rom:"deogeun oeropji anayo. bandeusi iusi isseoyo.",es:"La virtud no está sola; siempre tiene compañía. (Analectas)"},
+  {kr:"어진 마음으로 세상을 보세요.",rom:"eojin maeumeuro sesangeul boseyo.",es:"Mira el mundo con un corazón bondadoso."},
+  {kr:"작은 친절이 큰 변화를 만들어요.",rom:"jageun chinjeori keun byeonhwareul mandeureoyo.",es:"Una pequeña bondad crea un gran cambio."},
+  {kr:"오늘 배운 한 가지를 실천해 보세요.",rom:"oneul baeun han gajireul silcheonhae boseyo.",es:"Pon en práctica una cosa que hayas aprendido hoy."},
+  {kr:"사람다운 사람이 되세요.",rom:"saramdaun sarami doeseyo.",es:"Conviértete en una persona digna y humana."},
+
+  /* ===== Myeongsim Bogam · 명심보감 ===== */
+  {kr:"착한 일을 하는 사람에게는 하늘이 복을 내려요.",rom:"chakan ireul haneun saramegeneun haneuri bogeul naeryeoyo.",es:"Al que obra bien, el cielo lo recompensa con fortuna. (Myeongsim Bogam)"},
+  {kr:"나쁜 일을 하는 사람에게는 하늘이 재앙을 내려요.",rom:"nappeun ireul haneun saramegeneun haneuri jaeangeul naeryeoyo.",es:"Al que obra mal, el cielo le envía desgracia. (Myeongsim Bogam)"},
+  {kr:"착한 일은 작아도 꼭 하고, 나쁜 일은 작아도 하지 마세요.",rom:"chakan ireun jagado kkok hago, nappeun ireun jagado haji maseyo.",es:"Haz el bien por pequeño que sea; no hagas el mal por pequeño que sea. (Myeongsim Bogam)"},
+  {kr:"하루라도 착한 일을 생각하지 않으면 나쁜 마음이 생겨요.",rom:"harurado chakan ireul saenggakaji aneumyeon nappeun maeumi saenggyeoyo.",es:"Si un solo día no piensas en el bien, brotan los malos pensamientos. (Myeongsim Bogam)"},
+  {kr:"만족할 줄 아는 사람은 가난해도 즐거워요.",rom:"manjokal jul aneun sarameun gananhaedo jeulgeowoyo.",es:"Quien sabe contentarse es feliz aun siendo pobre. (Myeongsim Bogam)"},
+  {kr:"만족을 모르는 사람은 부유해도 근심해요.",rom:"manjogeul moreuneun sarameun buyuhaedo geunsimhaeyo.",es:"Quien no sabe contentarse se inquieta aun siendo rico. (Myeongsim Bogam)"},
+  {kr:"한때의 분을 참으면 백 일의 근심을 면해요.",rom:"hanttaeui buneul chameumyeon baek irui geunsimeul myeonhaeyo.",es:"Aguanta un momento de ira y evitarás cien días de pena. (Myeongsim Bogam)"},
+  {kr:"집안이 화목하면 모든 일이 잘돼요.",rom:"jibani hwamokamyeon modeun iri jaldwaeyo.",es:"Si la familia está en armonía, todo prospera. (家和萬事成)"},
+  {kr:"자식이 효도하면 부모가 즐거워요.",rom:"jasigi hyodohamyeon bumoga jeulgeowoyo.",es:"Si el hijo es filial, los padres son felices. (Myeongsim Bogam)"},
+  {kr:"은혜와 의리를 널리 베푸세요.",rom:"eunhyewa uirireul neolli bepuseyo.",es:"Reparte ampliamente bondad y rectitud. (Myeongsim Bogam)"},
+  {kr:"남과 원한을 맺지 마세요. 좁은 길에서 다시 만나요.",rom:"namgwa wonhaneul maetji maseyo. jobeun gireseo dasi mannayo.",es:"No siembres rencores; en un camino estrecho volverás a encontrarte. (Myeongsim Bogam)"},
+  {kr:"남을 이롭게 하는 말은 솜처럼 따뜻해요.",rom:"nameul iropge haneun mareun somecheoreom ttatteuthaeyo.",es:"Las palabras que ayudan abrigan como el algodón. (Myeongsim Bogam)"},
+  {kr:"남을 해치는 말은 가시처럼 날카로워요.",rom:"nameul haechineun mareun gasicheoreom nalkarowoyo.",es:"Las palabras que hieren son afiladas como espinas. (Myeongsim Bogam)"},
+  {kr:"사람의 좋은 말 한마디가 천금보다 귀해요.",rom:"saramui joeun mal hanmadiga cheongeumboda gwihaeyo.",es:"Una buena palabra vale más que mil piezas de oro. (Myeongsim Bogam)"},
+  {kr:"편안할 때 위태로움을 생각하세요.",rom:"pyeonanhal ttae witaeroumeul saenggakaseyo.",es:"En la calma, piensa en el peligro. (居安思危)"},
+  {kr:"가득 차면 덜어지고, 겸손하면 채워져요.",rom:"gadeuk chamyeon deoreojigo, gyeomsonhamyeon chaewojyeoyo.",es:"La plenitud trae pérdida; la humildad trae ganancia. (滿招損 謙受益)"},
+  {kr:"큰 부자는 하늘에 달렸고, 작은 부자는 부지런함에 달렸어요.",rom:"keun bujaneun haneure dallyeotgo, jageun bujaneun bujireonhame dallyeosseoyo.",es:"La gran riqueza depende del cielo; la pequeña, de la diligencia. (Myeongsim Bogam)"},
+  {kr:"부지런함은 값을 매길 수 없는 보배예요.",rom:"bujireonhameun gapseul maegil su eomneun bobaeyeyo.",es:"La diligencia es un tesoro sin precio. (勤爲無價之寶)"},
+  {kr:"조심함은 몸을 지키는 부적이에요.",rom:"josimhameun momeul jikineun bujeogiyeyo.",es:"La prudencia es un amuleto que protege. (Myeongsim Bogam)"},
+  {kr:"입을 병마개처럼 지키세요.",rom:"ibeul byeongmagaecheoreom jikiseyo.",es:"Guarda tu boca como un tapón guarda la botella. (守口如甁)"},
+  {kr:"작은 일을 참지 못하면 큰일을 그르쳐요.",rom:"jageun ireul chamji motamyeon keunireul geureuchyeoyo.",es:"Quien no aguanta lo pequeño, arruina lo grande. (小不忍則亂大謀)"},
+  {kr:"욕심이 끝이 없으면 근심도 끝이 없어요.",rom:"yoksimi kkeuchi eopseumyeon geunsimdo kkeuchi eopseoyo.",es:"Si la codicia no tiene fin, tampoco la preocupación."},
+  {kr:"배우기를 미치지 못한 듯이 하세요.",rom:"baeugireul michiji motan deusi haseyo.",es:"Estudia como si nunca alcanzaras del todo. (學如不及)"},
+  {kr:"하늘의 그물은 성긴 듯해도 놓치지 않아요.",rom:"haneurui geumureun seonggin deuthaedo nochiji anayo.",es:"La red del cielo, aunque parezca floja, nada deja escapar. (天網恢恢)"},
+  {kr:"효도하고 순종하면 효순한 자식을 낳아요.",rom:"hyodohago sunjonghamyeon hyosunhan jasigeul nayo.",es:"Quien es filial y obediente tendrá hijos filiales. (Myeongsim Bogam)"},
+  {kr:"술 취한 뒤의 말이 깨어난 뒤에 후회를 남겨요.",rom:"sul chwihan dwiui mari kkaeeonan dwie huhoereul namgyeoyo.",es:"Lo dicho ebrio se lamenta al despertar."},
+
+  /* ===== Caigentan · 채근담 ===== */
+  {kr:"욕심이 적으면 근심도 적어요.",rom:"yoksimi jeogeumyeon geunsimdo jeogeoyo.",es:"A menos deseo, menos preocupación. (Caigentan)"},
+  {kr:"마음이 깨끗하면 세상이 맑게 보여요.",rom:"maeumi kkaekkeuthamyeon sesangi malge boyeoyo.",es:"Con la mente limpia, el mundo se ve claro. (Caigentan)"},
+  {kr:"바쁠수록 마음의 여유를 가지세요.",rom:"bappeulsurok maeumui yeoyureul gajiseyo.",es:"Cuanto más ocupado, guarda más serenidad. (Caigentan)"},
+  {kr:"한 걸음 물러서는 것이 나아가는 바탕이에요.",rom:"han georeum mulleoseoneun geosi naaganeun batangiyeyo.",es:"Ceder un paso es la base para avanzar. (Caigentan)"},
+  {kr:"남을 대할 때는 봄바람처럼 하세요.",rom:"nameul daehal ttaeneun bombaramcheoreom haseyo.",es:"Trata a los demás como la brisa de primavera. (待人春風)"},
+  {kr:"자신을 대할 때는 가을 서리처럼 엄하게 하세요.",rom:"jasineul daehal ttaeneun gaeul seoricheoreom eomhage haseyo.",es:"Sé contigo severo como la escarcha de otoño. (持己秋霜)"},
+  {kr:"담백한 맛이 오래가요.",rom:"dambaekan masi oraegayo.",es:"El sabor sencillo perdura. (Caigentan)"},
+  {kr:"괴로움 뒤의 즐거움이 참된 즐거움이에요.",rom:"goeroum dwiui jeulgeoumi chamdoen jeulgeoumiyeyo.",es:"La alegría tras el sufrimiento es la verdadera alegría. (Caigentan)"},
+  {kr:"귀에 거슬리는 말이 나를 키워요.",rom:"gwie geoseullineun mari nareul kiwoyo.",es:"Las palabras que molestan al oído me hacen crecer. (Caigentan)"},
+  {kr:"좁은 길에서는 한 걸음 양보하세요.",rom:"jobeun gireseoneun han georeum yangbohaseyo.",es:"En el camino estrecho, cede un paso. (Caigentan)"},
+  {kr:"맛있는 음식도 남과 나누세요.",rom:"masinneun eumsikdo namgwa nanuseyo.",es:"Comparte también la comida sabrosa. (Caigentan)"},
+  {kr:"공은 남에게 양보하고 허물은 자신이 가지세요.",rom:"gongeun namege yangbohago heomureun jasini gajiseyo.",es:"Cede el mérito y carga con la culpa. (Caigentan)"},
+  {kr:"고요함 속에서 참된 지혜가 나와요.",rom:"goyoham sogeseo chamdoen jihyega nawayo.",es:"De la quietud nace la verdadera sabiduría. (Caigentan)"},
+  {kr:"부귀를 뜬구름처럼 여기세요.",rom:"bugwireul tteungureumcheoreom yeogiseyo.",es:"Considera la riqueza como una nube pasajera. (Caigentan)"},
+  {kr:"조급하면 큰일을 이루지 못해요.",rom:"jogeupamyeon keunireul iruji motaeyo.",es:"Con prisa no se logran grandes cosas. (Caigentan)"},
+  {kr:"매화는 추위를 이겨야 향기를 내요.",rom:"maehwaneun chuwireul igyeoya hyanggireul naeyo.",es:"El ciruelo da fragancia solo tras vencer el frío."},
+
+  /* ===== Lealtad · 충(忠) ===== */
+  {kr:"나라를 사랑하는 마음을 가지세요.",rom:"narareul saranghaneun maeumeul gajiseyo.",es:"Ten amor por tu país. (lealtad · 충)"},
+  {kr:"맡은 일에 충실하세요.",rom:"mateun ire chungsilhaseyo.",es:"Sé fiel a tu deber. (충)"},
+  {kr:"충성은 말이 아니라 행동으로 보여요.",rom:"chungseongeun mari anira haengdongeuro boyeoyo.",es:"La lealtad se muestra con actos, no con palabras."},
+  {kr:"어려울 때일수록 의리를 지키세요.",rom:"eoryeoul ttaeilsurok uirireul jikiseyo.",es:"Cuanto más difícil, más firme en la lealtad."},
+  {kr:"작은 이익에 신의를 저버리지 마세요.",rom:"jageun iige sinuireul jeobeoriji maseyo.",es:"No traiciones la confianza por un pequeño beneficio."},
+  {kr:"정직한 사람이 공동체를 바르게 해요.",rom:"jeongjikan sarami gongdongchereul bareuge haeyo.",es:"Las personas honestas enderezan a la comunidad."},
+  {kr:"맡은 자리에서 최선을 다하세요.",rom:"mateun jarieseo choeseoneul dahaseyo.",es:"Da lo mejor en el puesto que te toca."},
+  {kr:"옳은 일을 위해 용기를 내세요.",rom:"oreun ireul wihae yonggireul naeseyo.",es:"Ten valor para hacer lo justo."},
+
+  /* ===== Piedad filial · 효(孝) ===== */
+  {kr:"부모님이 계실 때 효도하세요.",rom:"bumonimi gyesil ttae hyodohaseyo.",es:"Sé filial mientras tus padres vivan."},
+  {kr:"나무는 고요하려 하나 바람이 그치지 않아요.",rom:"namuneun goyoharyeo hana barami geuchiji anayo.",es:"El árbol quiere calma, pero el viento no cesa. (樹欲靜而風不止)"},
+  {kr:"효도하려 하나 부모는 기다려 주지 않아요.",rom:"hyodoharyeo hana bumoneun gidaryeo juji anayo.",es:"Quieres servir a tus padres, pero ellos no esperan. (子欲養而親不待)"},
+  {kr:"부모님의 나이를 늘 기억하세요.",rom:"bumonimui naireul neul gieokaseyo.",es:"Recuerda siempre la edad de tus padres. (父母之年 不可不知)"},
+  {kr:"멀리 갈 때는 가는 곳을 꼭 알리세요.",rom:"meolli gal ttaeneun ganeun goseul kkok alliseyo.",es:"Cuando vayas lejos, avisa siempre a dónde vas. (遊必有方)"},
+  {kr:"부모님 앞에서는 얼굴빛을 부드럽게 하세요.",rom:"bumonim apeseoneun eolgulbicheul budeureopge haseyo.",es:"Ante tus padres, muestra un rostro amable. (色難)"},
+  {kr:"효는 모든 행실의 으뜸이에요.",rom:"hyoneun modeun haengsirui eutteumiyeyo.",es:"La piedad filial es la primera de todas las virtudes. (孝百行之本)"},
+  {kr:"부모님께 걱정을 끼치지 마세요.",rom:"bumonimkke geokjeongeul kkichiji maseyo.",es:"No causes preocupaciones a tus padres."},
+  {kr:"살아 계실 때 한 번 더 찾아뵈세요.",rom:"sara gyesil ttae han beon deo chajabwoeseyo.",es:"Visítalos una vez más mientras vivan."},
+  {kr:"받은 사랑을 다시 사랑으로 갚으세요.",rom:"badeun sarangeul dasi sarangeuro gapeuseyo.",es:"Devuelve con amor el amor recibido."},
+
+  /* ===== Amor fraterno y amistad · 우애 ===== */
+  {kr:"형제는 손발과 같아요.",rom:"hyeongjeneun sonbalgwa gatayo.",es:"Los hermanos son como manos y pies. (兄弟爲手足)"},
+  {kr:"형이 우애로우면 동생이 공경해요.",rom:"hyeongi uaeroumyeon dongsaengi gonggyeonghaeyo.",es:"Si el mayor es afectuoso, el menor lo respeta. (兄友弟恭)"},
+  {kr:"형제간에 작은 것으로 다투지 마세요.",rom:"hyeongjegane jageun geoseuro datuji maseyo.",es:"No riñas con tus hermanos por cosas pequeñas."},
+  {kr:"친구를 사귈 때는 신의를 첫째로 하세요.",rom:"chingureul sagwil ttaeneun sinuireul cheotjjaero haseyo.",es:"Al hacer amigos, pon la confianza en primer lugar."},
+  {kr:"곧은 친구, 진실한 친구, 아는 게 많은 친구가 좋아요.",rom:"gojeun chingu, jinsilhan chingu, aneun ge maneun chinguga joayo.",es:"Buenos amigos: el recto, el sincero y el instruido. (益者三友)"},
+  {kr:"잘못을 바로 말해 주는 친구가 참된 친구예요.",rom:"jalmoseul baro malhae juneun chinguga chamdoen chinguyeyo.",es:"El amigo que te corrige es el verdadero amigo."},
+  {kr:"어려울 때 돕는 친구가 진짜 친구예요.",rom:"eoryeoul ttae domneun chinguga jinjja chinguyeyo.",es:"El amigo que ayuda en la adversidad es el de verdad."},
+  {kr:"친구의 좋은 점을 본받으세요.",rom:"chinguui joeun jeomeul bonbadeuseyo.",es:"Imita lo bueno de tus amigos."},
+  {kr:"오래 사귈수록 더 공경하세요.",rom:"orae sagwilsurok deo gonggyeonghaseyo.",es:"Cuanto más antigua la amistad, más respeto. (久而敬之)"},
+  {kr:"믿음으로 사귄 벗은 변하지 않아요.",rom:"mideumeuro sagwin beoseun byeonhaji anayo.",es:"El amigo ganado con confianza no cambia."}
 ];
 
 /* ============ UTIL ============ */
@@ -865,23 +2257,95 @@ function seededShuffle(a,seed){ // baraja estable por día
   return a;
 }
 
-/* ----- Voz coreana (TTS) ----- */
-let koVoice=null;
-function loadVoice(){
-  const vs=speechSynthesis.getVoices();
-  koVoice=vs.find(v=>v.lang&&v.lang.toLowerCase().startsWith("ko"))||null;
+/* ----- Voz: TTS del teléfono + Voz HD descargable (offline, en IndexedDB) ----- */
+const HD_BASE="hd/";   // dónde se alojan los packs de Voz HD (junto al HTML)
+let koVoices=[], showAllVoices=false, hdManifest=null, hdCached=new Set(), hdCachedInfo=[];
+function loadSettings(){try{return JSON.parse(localStorage.getItem("coreanoSettings")||"{}");}catch(e){return {};}}
+function saveSettings(s){try{localStorage.setItem("coreanoSettings",JSON.stringify(s));}catch(e){}}
+// puntúa voces: premium/neural/enhanced/Siri/Yuna primero
+function voiceScore(v){
+  const n=(v.name||"").toLowerCase();
+  let s=0;
+  if(/premium|enhanced|neural|siri|natural|wavenet|고품질|네트워크/.test(n))s+=10;
+  if(/yuna|유나|sunhi|선희|jimin|지민|seohyeon|서현|yujin|유진|soonbok|순복|injoon|인준|bongjin|봉진|gookmin|국민|hyunsu|현수|sora|소라|nara|나라|jiyoung|지영/.test(n))s+=5;
+  if(/google/.test(n))s+=2;
+  if(v.localService)s+=1;
+  return s;
 }
-loadVoice();
-if(typeof speechSynthesis!=="undefined") speechSynthesis.onvoiceschanged=loadVoice;
-function speak(text){
+function loadVoices(){
+  if(typeof speechSynthesis==="undefined")return;
+  koVoices=speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.toLowerCase().startsWith("ko"))
+           .sort((a,b)=>voiceScore(b)-voiceScore(a));
+  if(typeof populateVoiceSelect==="function")populateVoiceSelect();
+}
+loadVoices();
+if(typeof speechSynthesis!=="undefined") speechSynthesis.onvoiceschanged=loadVoices;
+function chosenVoice(){
+  const uri=loadSettings().voiceURI;
+  if(uri){const m=koVoices.find(v=>v.voiceURI===uri);if(m)return m;}
+  return koVoices[0]||null;
+}
+function speakTTS(text){
   if(typeof speechSynthesis==="undefined")return;
   speechSynthesis.cancel();
+  const set=loadSettings();
   const clean=String(text).replace(/___/g,"").replace(/\//g," ");
   const u=new SpeechSynthesisUtterance(clean);
-  u.lang="ko-KR"; u.rate=.85;
-  if(koVoice)u.voice=koVoice;
+  u.lang="ko-KR";
+  u.rate=set.rate||0.85;
+  u.pitch=set.pitch||1.0;
+  const v=chosenVoice(); if(v)u.voice=v;
   speechSynthesis.speak(u);
 }
+
+/* ----- Voz HD: descarga 1 vez (wifi) y guarda en el teléfono (IndexedDB) ----- */
+const IDB_NAME="coreanoHD", IDB_STORE="clips", SEP="";
+function idb(){return new Promise((res,rej)=>{
+  if(typeof indexedDB==="undefined")return rej("no-idb");
+  const r=indexedDB.open(IDB_NAME,1);
+  r.onupgradeneeded=()=>{const db=r.result;if(!db.objectStoreNames.contains(IDB_STORE))db.createObjectStore(IDB_STORE);};
+  r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error);
+});}
+function idbGet(k){return idb().then(db=>new Promise((res,rej)=>{const q=db.transaction(IDB_STORE,"readonly").objectStore(IDB_STORE).get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error);}));}
+function idbPut(k,v){return idb().then(db=>new Promise((res,rej)=>{const t=db.transaction(IDB_STORE,"readwrite");t.objectStore(IDB_STORE).put(v,k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error);}));}
+function idbKeys(){return idb().then(db=>new Promise((res,rej)=>{const q=db.transaction(IDB_STORE,"readonly").objectStore(IDB_STORE).getAllKeys();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>rej(q.error);}));}
+function clipKey(id,t){return id+SEP+t;}
+function b64ToBlob(b64){const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:"audio/mpeg"});}
+function downloadHDVoice(id,onProg){
+  return fetch(HD_BASE+id+".json").then(r=>{if(!r.ok)throw new Error("404");return r.json();}).then(pack=>{
+    const ent=Object.entries(pack.files||{}); let i=0;
+    return ent.reduce((p,[kr,b64])=>p.then(()=>idbPut(clipKey(id,kr),b64ToBlob(b64)).then(()=>{i++;if(onProg)onProg(i,ent.length);})),Promise.resolve())
+      .then(()=>idbPut("__meta__"+id,{done:true,n:ent.length,label:pack.label||id,gender:pack.gender||""}));
+  });
+}
+function refreshHDCached(){
+  return idbKeys().then(keys=>{
+    const mk=keys.filter(k=>typeof k==="string"&&k.indexOf("__meta__")===0);
+    hdCached=new Set(mk.map(k=>k.slice(8)));
+    return Promise.all(mk.map(k=>idbGet(k).then(m=>Object.assign({id:k.slice(8)},m||{}))));
+  }).then(list=>{hdCachedInfo=list;}).catch(()=>{hdCached=new Set();hdCachedInfo=[];});
+}
+let hdUrl=null;
+function playHD(id,text){
+  return idbGet(clipKey(id,text)).then(blob=>{
+    if(!blob)throw new Error("no-clip");
+    if(hdUrl)URL.revokeObjectURL(hdUrl);
+    hdUrl=URL.createObjectURL(blob);
+    return new Audio(hdUrl).play();
+  });
+}
+function speak(text){
+  const s=loadSettings();
+  if(s.hdOn && s.hdVoice && hdCached.has(s.hdVoice)){
+    playHD(s.hdVoice,text).catch(()=>speakTTS(text));
+    return;
+  }
+  speakTTS(text);
+}
+// catálogo de Voz HD (opcional) + voces ya descargadas
+fetch(HD_BASE+"manifest.json").then(r=>r.ok?r.json():null).then(m=>{ if(m&&m.voices)hdManifest=m; })
+  .catch(()=>{})
+  .finally(()=>refreshHDCached().then(()=>{ if(typeof renderHD==="function")renderHD(); }));
 
 /* ============ TABS ============ */
 $$(".tab").forEach(b=>b.onclick=()=>{
@@ -890,65 +2354,83 @@ $$(".tab").forEach(b=>b.onclick=()=>{
   b.classList.add("active");
   $("#"+b.dataset.tab).classList.add("active");
   if(b.dataset.tab==="review")renderReview();
+  if(b.dataset.tab==="daily")renderHoy();
 });
 
 /* ============ FLASHCARDS ============ */
-const CARDS_PER_DAY=12;
-let levelFilter=0; // 0 = todos
+const TODAY_COUNT=10;
+let levelFilter=0;       // 0 = todos
+let cardMode="level";    // "level" (todo el nivel) | "today" (palabras de hoy)
 let cards=[], ci=0;
 
 function pool(){
   return levelFilter===0?VOCAB:VOCAB.filter(v=>v.lvl===levelFilter);
 }
+// 10 palabras de hoy: recorre TODO el vocabulario, un bloque distinto cada día
+function todaysWords(){
+  const sh=seededShuffle(VOCAB,777);
+  const start=(dayIndex()*TODAY_COUNT)%sh.length, out=[];
+  for(let i=0;i<TODAY_COUNT;i++)out.push(sh[(start+i)%sh.length]);
+  return out;
+}
 function buildCards(){
-  const p=pool();
-  // baraja estable por día + nivel, luego toma un bloque rotativo
-  const sh=seededShuffle(p,dayIndex()*7+levelFilter);
-  const n=Math.min(CARDS_PER_DAY,sh.length);
-  const start=(dayIndex()*n)%sh.length;
-  cards=[];
-  for(let i=0;i<n;i++)cards.push(sh[(start+i)%sh.length]);
+  if(cardMode==="today"){cards=todaysWords();}
+  else{cards=seededShuffle(pool(),dayIndex()*7+levelFilter);} // nivel completo, orden estable por día
   ci=0;
 }
-function setBadge(el,lvl){el.className="fc-badge badge b"+lvl;el.textContent=lvl+"급";}
+function setCardMode(m){
+  cardMode=m;
+  const t=$("#cardsTitle"); if(t)t.textContent=(m==="today")?"Palabras de hoy · 오늘":"Vocabulario";
+  $("#lvlSel").classList.toggle("hidden",m==="today");
+  $("#exitToday").classList.toggle("hidden",m!=="today");
+}
+function posLabel(tag){
+  const m={
+    verbos:"Verbo · 동사",
+    adjetivos:"Adjetivo · 형용사",
+    adverbios:"Adverbio · 부사",
+    "números":"Número · 수사",
+    contadores:"Contador · 단위",
+    preguntas:"Interrogativo · 의문사",
+    saludo:"Expresión · 표현",
+    determinantes:"Determinante · 관형사",
+    pronombres:"Pronombre · 대명사"
+  };
+  return m[tag]||"Sustantivo · 명사";
+}
+function pad2(n){return n<10?"0"+n:""+n;}
+function setFlipped(f){
+  $("#fcInner").classList.toggle("flipped",f);
+  $("#rateRow").style.display=f?"flex":"none";
+  $("#revealBtn").style.display=f?"none":"block";
+}
 function renderCard(){
   const c=cards[ci];
-  $("#fcInner").classList.remove("flipped");
+  $("#fcPos").textContent=`${posLabel(c.tag)} · ${c.lvl}급`;
   $("#fcKr").textContent=c.kr;
-  $("#fcRom").textContent=c.rom;
-  $("#fcEs").textContent=c.es;
-  $("#fcTag").textContent=c.tag;
-  $("#fcEx").innerHTML=`${c.ex[0]}<span class="ex-es">${c.ex[1]}</span>`;
-  setBadge($("#fcBadgeF"),c.lvl);
-  setBadge($("#fcBadgeB"),c.lvl);
-  $("#cardCounter").textContent=`${ci+1} / ${cards.length}`;
-  $("#cardProg").style.width=((ci+1)/cards.length*100)+"%";
-  $("#rateRow").style.display="none";
+  $("#fcRom").textContent=`/ ${c.rom} /`;
+  $("#fcKrSm").textContent=c.kr;
+  $("#fcRomSm").textContent=`/ ${c.rom} /`;
+  $("#fcDef").textContent=c.es;
+  $("#fcEx").innerHTML=`<span class="exk">${c.ex[0]}</span><span class="exs">${c.ex[1]}</span>`;
+  $("#cardCounter").textContent=`no. ${pad2(ci+1)} / ${pad2(cards.length)}`;
+  const cp=$("#cardProg"); if(cp)cp.style.width=((ci+1)/cards.length*100)+"%";
+  setFlipped(false);
 }
-function updateCount(){
-  const total=VOCAB.length;
-  const c1=VOCAB.filter(v=>v.lvl===1).length;
-  const c2=VOCAB.filter(v=>v.lvl===2).length;
-  const c3=VOCAB.filter(v=>v.lvl===3).length;
-  $("#vocabCount").textContent=`· ${total} palabras (1급 ${c1} · 2급 ${c2} · 3급 ${c3})`;
-}
-$("#fcInner").onclick=()=>{
-  const flipped=$("#fcInner").classList.toggle("flipped");
-  $("#rateRow").style.display=flipped?"flex":"none";
-};
+$("#fcInner").onclick=()=>setFlipped(!$("#fcInner").classList.contains("flipped"));
+$("#revealBtn").onclick=()=>setFlipped(true);
 function nextCard(){ci=(ci+1)%cards.length;renderCard();}
 $("#cardNext").onclick=()=>{nextCard();markPracticed();};
 $("#cardPrev").onclick=()=>{ci=(ci-1+cards.length)%cards.length;renderCard();};
 $("#cardAudio").onclick=e=>{e.stopPropagation();speak(cards[ci].kr);};
+$("#cardAudio2").onclick=e=>{e.stopPropagation();speak(cards[ci].kr);};
+$("#exAudio").onclick=e=>{e.stopPropagation();speak(cards[ci].ex[0]);};
 $("#rateGood").onclick=()=>{record(cards[ci].kr,true);nextCard();};
 $("#rateBad").onclick=()=>{record(cards[ci].kr,false);nextCard();};
-$$("#lvlPills button").forEach(b=>b.onclick=()=>{
-  $$("#lvlPills button").forEach(x=>x.classList.remove("active"));
-  b.classList.add("active");
-  levelFilter=+b.dataset.l;
-  buildCards();renderCard();
-});
-updateCount();buildCards();renderCard();
+$("#lvlSel").onchange=e=>{levelFilter=+e.target.value;setCardMode("level");buildCards();renderCard();};
+$("#exitToday").onclick=()=>{setCardMode("level");buildCards();renderCard();};
+$("#startToday").onclick=()=>{setCardMode("today");buildCards();renderCard();document.querySelector('.tab[data-tab="cards"]').click();};
+buildCards();renderCard();
 
 /* ============ PHRASES ============ */
 const cats=Object.keys(PHRASES);
@@ -960,7 +2442,7 @@ function renderPills(){
 function renderPhrases(){
   $("#phraseList").innerHTML=PHRASES[activeCat].map((p,i)=>`
     <div class="phrase">
-      <button class="play" data-i="${i}">▶</button>
+      <button class="play" data-i="${i}">▷</button>
       <div class="ptext">
         <div class="pk">${p.kr}</div>
         <div class="pr">${p.rom}</div>
@@ -977,6 +2459,21 @@ $("#dailyKr").textContent=ds.kr;
 $("#dailyRom").textContent=ds.rom;
 $("#dailyEs").textContent=ds.es;
 $("#dailyAudio").onclick=()=>speak(ds.kr);
+function renderHoy(){
+  const now=new Date(), h=now.getHours();
+  $("#greet").textContent= h<12?"Buenos días.":h<19?"Buenas tardes.":"Buenas noches.";
+  const st=(loadState().streak)||0;
+  $("#greetSub").textContent= st>0?`Llevas ${st} día${st>1?"s":""} seguido${st>1?"s":""}. Sigamos.`:"Empieza tu racha hoy.";
+  const meses=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+  $("#hoyLabel").textContent=`Hoy · 오늘 · ${now.getDate()} ${meses[now.getMonth()]}`;
+  // progreso de las palabras de hoy (estudiadas = vistas hoy o ya conocidas)
+  const todays=todaysWords(), stt=(loadState().stats)||{};
+  const done=todays.filter(w=>stt[w.kr]&&stt[w.kr].seen>0).length;
+  $("#todayN").textContent=`${done} / ${todays.length}`;
+  $("#todayBar").style.width=(done/todays.length*100)+"%";
+  $("#startToday").textContent= done>=todays.length ? "Repasar palabras de hoy →" : (done>0?"Continuar palabras de hoy →":"Estudiar palabras de hoy →");
+}
+renderHoy();
 
 /* ============ PROGRESO (seguimiento de aciertos/errores) ============ */
 function record(kr,correct){
@@ -1042,7 +2539,6 @@ const reviewQuiz=QuizController("rquiz",()=>difficultWords(),()=>renderReview())
 $("#startRquiz").onclick=()=>{ if(difficultWords().length===0){renderReview();return;} reviewQuiz.start(); };
 
 /* ============ REPASO / panel de progreso ============ */
-const LVLCOL={1:"var(--l1)",2:"var(--l2)",3:"var(--l3)"};
 function computeStats(){
   const st=loadState().stats||{};
   let studied=0,known=0,review=0;
@@ -1057,26 +2553,27 @@ function masterWord(kr){
 }
 function renderReview(){
   const s=computeStats();
-  const acc=s.studied?Math.round(s.known/s.studied*100):0;
-  $("#statsGrid").innerHTML=`
-    <div class="stat"><b>${s.studied}</b><span>Estudiadas · 공부함<br>de ${s.total}</span></div>
-    <div class="stat good"><b>${s.known}</b><span>Dominadas · 익힘</span></div>
-    <div class="stat bad"><b>${s.review}</b><span>Por repasar · 복습</span></div>
-    <div class="stat acc"><b>${acc}%</b><span>Dominio · 숙달도</span></div>`;
+  const dom=s.total?Math.round(s.known/s.total*100):0;
+  $("#domPct").textContent=dom+"%";
+  $("#domSub").textContent=`de dominio · ${s.known} / ${s.total}`;
+  $("#ringCenter").textContent=`${s.known}/${s.total}`;
+  const C=295, fg=$("#ringFg"); if(fg)fg.setAttribute("stroke-dashoffset",Math.round(C*(1-(s.total?s.known/s.total:0))));
+  const roman={1:"TOPIK I",2:"TOPIK II",3:"TOPIK III"};
   $("#lvlBars").innerHTML=[1,2,3].map(l=>{
-    const p=s.per[l];const pct=p.t?Math.round(p.k/p.t*100):0;
-    return `<div class="lvlbar"><div class="top"><span><b class="badge b${l}">${l}급</b> &nbsp;${p.k}/${p.t} dominadas</span><span>${pct}%</span></div><div class="bar"><i style="width:${pct}%;background:${LVLCOL[l]}"></i></div></div>`;
+    const p=s.per[l], pct=p.t?Math.round(p.k/p.t*100):0;
+    return `<div class="lvlrow"><div class="top"><span class="lname">${roman[l]}</span><span class="leader"></span><span class="lval">${p.k} / ${p.t} <i>· ${pct}%</i></span></div><div class="bar"><i style="width:${pct}%"></i></div></div>`;
   }).join("");
+  $("#reviewSummary").innerHTML=`Has estudiado <b>${s.studied}</b> de ${s.total} palabras. ${s.review>0?`Quedan <b>${s.review}</b> difícil${s.review>1?"es":""} por repasar.`:"Sin palabras difíciles pendientes."}`;
   const diff=difficultWords();
-  $("#diffCount").textContent=diff.length?`(${diff.length})`:"";
+  $("#diffCount").textContent=diff.length?`· ${diff.length}`:"";
   if(diff.length===0){$("#diffEmpty").classList.remove("hidden");$("#diffWrap").classList.add("hidden");}
   else{
     $("#diffEmpty").classList.add("hidden");$("#diffWrap").classList.remove("hidden");
     $("#diffList").innerHTML=diff.map(w=>`
       <div class="diff" data-kr="${w.kr}">
         <span class="badge b${w.lvl}">${w.lvl}급</span>
-        <div class="grow"><div class="dk">${w.kr}</div><div class="dr">${w.rom}</div><div class="de">${w.es}</div></div>
-        <button class="snd" data-act="say">🔊</button>
+        <div class="grow"><div class="dk">${w.kr}</div><div class="dr">/ ${w.rom} /</div><div class="de">${w.es}</div></div>
+        <button class="snd" data-act="say">▷</button>
         <button class="ok" data-act="ok" title="Marcar como dominada">✓</button>
       </div>`).join("");
     $("#diffList").querySelectorAll(".diff").forEach(row=>{
@@ -1091,6 +2588,88 @@ $("#resetProg").onclick=()=>{
     const s=loadState();delete s.stats;saveState(s);renderReview();
   }
 };
+
+/* ============ TEMA claro/oscuro ============ */
+function applyTheme(t){
+  document.documentElement.setAttribute("data-theme",t==="light"?"light":"dark");
+  const btn=$("#themeBtn"); if(btn)btn.textContent=t==="light"?"☀":"☾";
+  const meta=document.querySelector('meta[name="theme-color"]'); if(meta)meta.setAttribute("content",t==="light"?"#F4EFE3":"#15120C");
+}
+applyTheme(loadSettings().theme||"dark");
+$("#themeBtn").onclick=()=>{
+  const s=loadSettings();
+  s.theme=(s.theme==="light")?"dark":"light";
+  saveSettings(s); applyTheme(s.theme);
+};
+
+/* ============ AJUSTES DE VOZ ============ */
+function premiumList(){
+  const prem=koVoices.filter(v=>voiceScore(v)>=4); // solo Yuna/premium/neural/enhanced
+  return (showAllVoices||prem.length===0)?koVoices:prem;
+}
+function populateVoiceSelect(){
+  const sel=$("#voiceSel"); if(!sel)return;
+  if(koVoices.length===0){sel.innerHTML='<option value="">— Instala una voz premium (mira la guía) —</option>';return;}
+  const list=premiumList();
+  const cur=loadSettings().voiceURI||(list[0]&&list[0].voiceURI);
+  sel.innerHTML=list.map(v=>{
+    const sc=voiceScore(v);
+    const star=sc>=10?" ⭐ premium":(sc>=4?" ⭐":"");
+    return `<option value="${v.voiceURI}" ${v.voiceURI===cur?"selected":""}>${v.name}${star}</option>`;
+  }).join("");
+}
+/* lista de Voz HD: descargar / usar (offline) */
+function renderHD(){
+  const el=$("#hdList"); if(!el)return;
+  const voices=(hdManifest&&hdManifest.voices&&hdManifest.voices.length)
+    ? hdManifest.voices
+    : hdCachedInfo.map(m=>({id:m.id,label:m.label||m.id,gender:m.gender}));
+  if(!voices.length){
+    el.innerHTML='<div class="hint" style="margin:6px 0 4px">No hay Voz HD disponible todavía. (Sube la carpeta <b>hd/</b> junto a la app.) · 오디오 팩(hd/) 업로드 필요</div>';
+    return;
+  }
+  const s=loadSettings();
+  el.innerHTML=voices.map(v=>{
+    const icon=v.gender==="m"?"👨":"👩";
+    const cached=hdCached.has(v.id);
+    const using=s.hdVoice===v.id;
+    const right=cached
+      ? `<button class="hdbtn ${using?'on':''}" data-use="${v.id}">${using?'✓ en uso':'Usar'}</button>`
+      : `<button class="hdbtn dl" data-dl="${v.id}">⬇️ Descargar${v.sizeMB?(' '+v.sizeMB+' MB'):''}</button>`;
+    return `<div class="hdrow"><span class="hdname">${icon} ${v.label}</span>${right}</div>`;
+  }).join("");
+  el.querySelectorAll("[data-dl]").forEach(b=>b.onclick=()=>doDownloadHD(b.dataset.dl,b));
+  el.querySelectorAll("[data-use]").forEach(b=>b.onclick=()=>{
+    const st=loadSettings(); st.hdVoice=b.dataset.use; st.hdOn=true; saveSettings(st);
+    $("#hdOn").checked=true; renderHD(); speak("안녕하세요");
+  });
+}
+function doDownloadHD(id,btn){
+  btn.disabled=true; const orig=btn.textContent; btn.textContent="⏳ 0%";
+  downloadHDVoice(id,(i,n)=>{btn.textContent="⏳ "+Math.round(i/n*100)+"%";})
+    .then(()=>refreshHDCached())
+    .then(()=>{const st=loadSettings();st.hdVoice=id;st.hdOn=true;saveSettings(st);$("#hdOn").checked=true;renderHD();speak("안녕하세요");})
+    .catch(()=>{btn.disabled=false;btn.textContent=orig;alert("No se pudo descargar. ¿Hay internet y está la carpeta hd/ junto a la app?");});
+}
+function initSettingsUI(){
+  const s=loadSettings();
+  const rate=s.rate||0.85, pitch=s.pitch||1.0;
+  $("#rateInp").value=rate; $("#pitchInp").value=pitch;
+  $("#rateVal").textContent=Number(rate).toFixed(2)+"×";
+  $("#pitchVal").textContent=Number(pitch).toFixed(2);
+  $("#hdOn").checked=!!s.hdOn;
+  populateVoiceSelect(); renderHD();
+}
+$("#gear").onclick=()=>{initSettingsUI();$("#settings").classList.remove("hidden");};
+$("#settingsClose").onclick=()=>$("#settings").classList.add("hidden");
+$("#settings").onclick=e=>{if(e.target.id==="settings")$("#settings").classList.add("hidden");};
+$("#hdOn").onchange=e=>{const s=loadSettings();s.hdOn=e.target.checked;saveSettings(s);speak("안녕하세요");};
+$("#voiceSel").onchange=e=>{const s=loadSettings();s.voiceURI=e.target.value;saveSettings(s);speakTTS("안녕하세요");};
+$("#showAll").onchange=e=>{showAllVoices=e.target.checked;populateVoiceSelect();};
+$("#rateInp").oninput=e=>{const s=loadSettings();s.rate=+e.target.value;saveSettings(s);$("#rateVal").textContent=(+e.target.value).toFixed(2)+"×";};
+$("#pitchInp").oninput=e=>{const s=loadSettings();s.pitch=+e.target.value;saveSettings(s);$("#pitchVal").textContent=(+e.target.value).toFixed(2);};
+$("#voiceTest").onclick=()=>speak("안녕하세요. 한국어 공부가 정말 재미있어요.");
+initSettingsUI();
 
 /* ============ RACHA (streak) ============ */
 function loadState(){try{return JSON.parse(localStorage.getItem("coreanoDiario")||"{}");}catch(e){return {};}}
